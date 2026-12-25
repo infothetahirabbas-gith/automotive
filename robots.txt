@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://automotive.vercel.app/sitemap.xml

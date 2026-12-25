@@ -1,0 +1,20 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+enum Role { ADMINISTRATOR EDITOR AUTHOR CONTRIBUTOR }
+enum ArticleStatus { DRAFT IN_REVIEW SCHEDULED PUBLISHED ARCHIVED }
+model User { id String @id @default(cuid()) email String @unique passwordHash String role Role @default(CONTRIBUTOR) articles Article[] createdAt DateTime @default(now()) }
+model Author { id String @id @default(cuid()) name String slug String @unique bio String? articles Article[] }
+model Category { id String @id @default(cuid()) name String slug String @unique parentId String? articles Article[] }
+model Tag { id String @id @default(cuid()) name String slug String @unique articles Article[] }
+model Article { id String @id @default(cuid()) title String slug String @unique excerpt String body String type String status ArticleStatus @default(DRAFT) seoTitle String? metaDescription String? canonicalUrl String? featuredImage String? publishedAt DateTime? authorId String? author Author? @relation(fields:[authorId],references:[id]) categoryId String? category Category? @relation(fields:[categoryId],references:[id]) tags Tag[] sources Source[] revisions ArticleRevision[] createdAt DateTime @default(now()) updatedAt DateTime @updatedAt }
+model Source { id String @id @default(cuid()) title String url String accessedAt DateTime articleId String article Article @relation(fields:[articleId],references:[id]) }
+model ArticleRevision { id String @id @default(cuid()) body String createdAt DateTime @default(now()) articleId String article Article @relation(fields:[articleId],references:[id]) }
+model Manufacturer { id String @id @default(cuid()) name String slug String @unique models VehicleModel[] }
+model VehicleModel { id String @id @default(cuid()) name String slug String manufacturerId String manufacturer Manufacturer @relation(fields:[manufacturerId],references:[id]) years ModelYear[] }
+model ModelYear { id String @id @default(cuid()) year Int market String modelId String model VehicleModel @relation(fields:[modelId],references:[id]) trims VehicleTrim[] }
+model VehicleTrim { id String @id @default(cuid()) name String yearId String year ModelYear @relation(fields:[yearId],references:[id]) specifications VehicleSpecification[] }
+model VehicleSpecification { id String @id @default(cuid()) field String value String unit String? sourceUrl String sourceDate DateTime claimedOrTested String trimId String trim VehicleTrim @relation(fields:[trimId],references:[id]) }
+model GlossaryTerm { id String @id @default(cuid()) term String slug String @unique definition String explanation String }
+model NewsletterSubscriber { id String @id @default(cuid()) email String @unique confirmedAt DateTime? createdAt DateTime @default(now()) }
+model Redirect { id String @id @default(cuid()) fromPath String @unique toPath String statusCode Int @default(301) }
+model MaintenanceRecord { id String @id @default(cuid()) vehicle String service String mileage Int? servicedAt DateTime nextDue DateTime? }

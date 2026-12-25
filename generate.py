@@ -2,7 +2,7 @@
 import os, json, html, re, shutil
 from data import CATEGORIES, ARTICLES, BRAND_FOCUS, GLOSSARY, TOOLS, LEGAL, MODELS
 ROOT=os.path.dirname(os.path.abspath(__file__))
-SITE="https://automotive.vercel.app"
+SITE="https://automotive-teal.vercel.app"
 PAGES=[]; SEARCH=[]
 def slug(s): return re.sub(r'[^a-z0-9]+','-',s.lower().replace('&','and')).strip('-')
 CAT={c[0]:c for c in CATEGORIES}

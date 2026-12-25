@@ -1,0 +1,2 @@
+# PRD Summary
+Automotive is a premium global automotive publication for buyers, owners, enthusiasts, EV buyers, DIY readers, industry professionals, motorsport fans and first time drivers. Core platform: magazine, car research, reviews and comparisons, ownership resources, interactive tools, learning library and glossary. Twenty categories, sixty launch articles, eight tools, brand hubs, vehicle discovery, SEO and AdSense readiness. No fabricated specs, prices, ratings, reviews or statistics.

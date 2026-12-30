@@ -46,7 +46,15 @@ def footer():
 <div><h3>Legal</h3><a href="/privacy-policy/">Privacy Policy</a><a href="/terms/">Terms &amp; Conditions</a><a href="/disclaimer/">Disclaimer</a><a href="/cookie-policy/">Cookie Policy</a><a href="/sitemap.xml">Sitemap</a><a href="/search/">Search</a></div></div>
 <p>Copyright 2026 Automotive. Independent publication. Brand names belong to their owners. No affiliation with manufacturers is claimed.</p></div></footer>
 <script src="/assets/app.js" defer></script>'''
-def page(path,title,desc,body,schema_type="WebPage",breadcrumbs=None,image=None,date="2026-12-26"):
+def meta_desc(desc):
+    desc=" ".join(str(desc).split())
+    if len(desc)<=155: return desc
+    cut=desc[:155].rsplit(" ",1)[0].rstrip(" ,;:")
+    return cut
+def seo_title_text(title):
+    # Brand suffix only when the full title stays within 60 chars
+    return title+" | Automotive" if len(title)+13<=60 else title
+def page(path,title,desc,body,schema_type="WebPage",breadcrumbs=None,image=None,date="2026-12-26",seo_title=None,noindex=False,extra_schema=None,preload_image=None):
     url="/"+path.replace("index.html","")
     if path=="index.html": url="/"
     PAGES.append(url)
@@ -63,16 +71,21 @@ def page(path,title,desc,body,schema_type="WebPage",breadcrumbs=None,image=None,
         items=[{"@type":"ListItem","position":1,"name":"Home","item":SITE+"/"}]
         for i,(t,u) in enumerate(breadcrumbs,2): items.append({"@type":"ListItem","position":i,"name":t,"item":SITE+(u or url)})
         bc=f'<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":items})}</script>'
+    st=seo_title_text(seo_title or title); md=meta_desc(desc)
+    robots='<meta name="robots" content="noindex,follow">' if noindex else ""
+    preload=f'<link rel="preload" as="image" href="{preload_image}" fetchpriority="high">' if preload_image else ""
+    extra="".join(f'<script type="application/ld+json">{json.dumps(s)}</script>' for s in (extra_schema or []))
     doc=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(title)} | Automotive</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{SITE}{url}">
-<meta property="og:title" content="{esc(title)} | Automotive"><meta property="og:description" content="{esc(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{SITE}{url}">
+<title>{esc(st)}</title><meta name="description" content="{esc(md)}">{robots}<link rel="canonical" href="{SITE}{url}">{preload}
+<meta property="og:title" content="{esc(st)}"><meta property="og:description" content="{esc(md)}"><meta property="og:type" content="website"><meta property="og:url" content="{SITE}{url}">
 <meta name="twitter:card" content="summary_large_image">{f'<meta property="og:image" content="{image}"><meta name="twitter:image" content="{image}">' if image else ""}<link rel="icon" href="/favicon.svg"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css"><script type="application/ld+json">{json.dumps(schema)}</script>{bc}</head>
+<link rel="stylesheet" href="/assets/style.css"><script type="application/ld+json">{json.dumps(schema)}</script>{bc}{extra}</head>
 <body>{header()}<main>{crumbs and f'<div class="wrap">{crumbs}</div>'}{body}</main>{footer()}</body></html>'''
     write(path,doc); return url
-def card(a,cls=""):
-    thumb=f'<img class="thumb-img" src="{a["img"]}" alt="{esc(a.get("alt",""))}" loading="lazy" width="1200" height="800">' if a.get('img') else f'<div class="thumb {cls}"></div>'
+def card(a,cls="",eager=False):
+    load='loading="eager" fetchpriority="high"' if eager else 'loading="lazy"'
+    thumb=f'<img class="thumb-img" src="{a["img"]}" alt="{esc(a.get("alt",""))}" {load} width="1200" height="800">' if a.get('img') else f'<div class="thumb {cls}"></div>'
     return f'<article class="card reveal" data-filter-item="{a["cat"]}">{thumb}<span class="mono">{esc(CAT[a["cat"]][1])}</span><h3><a href="{a["url"]}">{esc(a["title"])}</a></h3><p>{esc(a["dek"])}</p><a href="{a["url"]}">Read guide</a></article>'
 def ad(): return '<div class="ad">Advertisement placeholder | AdSense ready placement, no ad network connected yet</div>'
 def newsletter():
@@ -119,10 +132,10 @@ def homepage():
 <div class="timeline"><div><strong>Mass production</strong><p>Manufacturing scale changed who could own a car.</p></div><div><strong>Safety engineering</strong><p>Crash testing and active safety reshaped design.</p></div><div><strong>Electric return</strong><p>Batteries and charging made electric mobility practical again.</p></div></div></div></section>
 <section class="block"><div class="wrap"><div class="section-head"><div><span class="mono">Lifestyle</span><h2>Ownership &amp; Lifestyle</h2></div><p>Road trips, detailing, interior care and everyday driving.</p></div>{article_cards(ART[48:51])}</div></section>
 <section class="block"><div class="wrap"><span class="mono">Evergreen</span><h2>Popular Guides</h2><ol class="list">{''.join(f'<li><a href="{a["url"]}">{esc(a["title"])}</a><span>{esc(CAT[a["cat"]][1])}</span></li>' for a in [ART[2],ART[20],ART[30],ART[42],ART[4]])}</ol></div></section>
-<section class="block"><div class="wrap"><div class="section-head"><div><span class="mono">Latest</span><h2>Latest Articles</h2></div><p>Filter the launch library by topic.</p></div>{filters}<div class="grid">{''.join(card(a) for a in latest)}</div></div></section>
+<section class="block"><div class="wrap"><div class="section-head"><div><span class="mono">Latest</span><h2>Latest Articles</h2></div><p>Filter the launch library by topic.</p></div>{filters}<div class="grid">{''.join(card(a,eager=(i==0)) for i,a in enumerate(latest))}</div></div></section>
 <section class="block darkband"><div class="wrap"><div class="section-head"><div><span class="mono">Editor's Choice</span><h2>Editor's Choice</h2></div><p>High value explainers selected for decision quality, not invented scores.</p></div>{article_cards([ART[17],ART[35],ART[54]],"red")}</div></section>
 {newsletter()}'''
-    page("index.html","Everything Automotive. Explained.","Premium global automotive publication covering cars, reviews, buying guides, maintenance, electric vehicles, technology, performance and motorsports.",body)
+    page("index.html","Everything Automotive. Explained.","Premium global automotive publication covering cars, reviews, buying guides, maintenance, electric vehicles, technology, performance and motorsports.",body,preload_image=ART[0].get("img"))
     add_search("Automotive Home","/","Everything Automotive. Explained.","category")
 # Category and subcategory pages
 def category_pages():
@@ -189,7 +202,7 @@ def daily_body(a):
         html_=re.sub(r"<h3>(.*?)</h3>",_h3,html_,flags=re.S)
         secs+=f'<h2 id="section-{i}">{esc(h)}</h2>{html_}'
         toc_items.append((f"#section-{i}",h,subs))
-    faqs="".join(f'<h3 id="faq-{i}">{esc(q)}</h3><p>{esc(ans)}</p>' for i,(q,ans) in enumerate(a['faqs'],1))
+    faqs="".join(f'<details class="faq-item" id="faq-{i}"><summary><span>{esc(q)}</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-answer"><p>{esc(ans)}</p></div></details>' for i,(q,ans) in enumerate(a['faqs'],1))
     toc_items+=[("#checklist","Checklist",[]),("#faqs","FAQs",[(f"#faq-{i}",q) for i,(q,_) in enumerate(a['faqs'],1)]),("#sources","Sources and method",[])]
     toc=toc_html(toc_items)
     srcs="".join(f'<li><a href="{u}" rel="noopener">{esc(l)}</a></li>' for l,u in a['sources'])
@@ -206,7 +219,7 @@ def daily_body(a):
 <p class="meta"><span>By Automotive Editorial Team</span><span>Published 30 Dec 2026</span><span>Updated 30 Dec 2026</span><span>Reading time {mins} minutes</span></p>
 <button class="icon-btn" data-save="{a['url']}">Save guide</button></div></section>
 <section class="block"><div class="wrap article-layout"><aside class="toc">{toc}</aside>
-<article class="prose"><figure><img class="article-hero-img" src="{a['img']}" alt="{esc(a['alt'])}" width="1200" height="800"><figcaption>{esc(a['alt'])}. {esc(a['credit'])}.</figcaption></figure>
+<article class="prose"><figure><img class="article-hero-img" src="{a['img']}" alt="{esc(a['alt'])}" width="1200" height="800" loading="eager" fetchpriority="high"><figcaption>{esc(a['alt'])}. {esc(a['credit'])}.</figcaption></figure>
 <p>{esc(a['intro'])}</p>{safety}{secs}
 <h2 id="checklist">Practical checklist</h2><ul>{''.join(f'<li>{esc(c)}</li>' for c in a['checklist'])}</ul>
 <p>Keep exploring: {links}.</p>{ad()}
@@ -243,7 +256,8 @@ def article_body(a):
 </article></div></section><section class="block darkband"><div class="wrap"><h2>Related content</h2>{article_cards(rel)}</div></section>{newsletter()}'''
 def articles():
     for a in ART:
-        page(f"articles/{a['slug']}/index.html",a['title'],a['dek'],article_body(a),schema_type="Article",breadcrumbs=[(CAT[a['cat']][1],f"/{a['cat']}/"),(a['title'],None)],image=a.get('img'),date=a.get('date',"2026-12-26"))
+        faq_schema=[{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":ans}} for q,ans in a['faqs']]}] if a.get('faqs') else None
+        page(f"articles/{a['slug']}/index.html",a['title'],a.get('meta',a['dek']),article_body(a),schema_type="Article",breadcrumbs=[(CAT[a['cat']][1],f"/{a['cat']}/"),(a['title'],None)],image=(SITE+a['img'] if a.get('img','').startswith('/') else a.get('img')),date=a.get('date',"2026-12-26"),seo_title=a.get('seo_title'),extra_schema=faq_schema)
         add_search(a['title'],a['url'],a['dek'],"article")
 # Brands and models
 def brands():
@@ -366,7 +380,7 @@ def legal():
 <section class="block"><div class="wrap"><label for="pageSearch">Search Automotive</label><input id="pageSearch" placeholder="EV charging, Toyota, horsepower">
 <label for="pageType">Filter by type</label><select id="pageType"><option value="all">All types</option><option value="article">Articles</option><option value="category">Categories</option><option value="brand">Brands</option><option value="glossary">Glossary</option><option value="tool">Tools</option></select>
 <p><strong>Popular searches:</strong> EV charging, used car inspection, warning lights, Toyota, car loan calculator.</p><div id="pageResults"><p>Start typing to search.</p></div></div></section>'''
-            page("search/index.html",title,LEGAL_TEXT[slug_],body,breadcrumbs=[(title,None)]); continue
+            page("search/index.html",title,LEGAL_TEXT[slug_],body,breadcrumbs=[(title,None)],noindex=True); continue
         if slug_=="404":
             body=f'<section class="page-hero"><div class="wrap"><span class="mono">404</span><h1>404 Not Found</h1><p class="lede">{LEGAL_TEXT[slug_]}</p><a class="btn" href="/">Home</a><a class="btn dark" href="/search/">Search</a></div></section>'
             page("404.html",title,LEGAL_TEXT[slug_],body); continue
@@ -380,13 +394,18 @@ def legal():
 def assets_and_meta():
     write("favicon.svg",'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#101214"/><path d="M18 66 L38 34 H62 L82 66 H70 L64 54 H36 L30 66 Z" fill="#fff"/><rect x="18" y="72" width="64" height="7" rx="3" fill="#D9272E"/></svg>')
     write("manifest.webmanifest",json.dumps({"name":"Automotive","short_name":"Automotive","start_url":"/","display":"standalone","background_color":"#101214","theme_color":"#D9272E","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}]}))
-    write("robots.txt",f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-    write("vercel.json",json.dumps({"cleanUrls":True,"trailingSlash":True,"headers":[{"source":"/(.*)","headers":[
+    write("robots.txt",f"User-agent: *\nAllow: /\nDisallow: /search/\nSitemap: {SITE}/sitemap.xml\n")
+    csp=("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+         "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://images.pexels.com; "
+         "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'")
+    redirects=[{"source":a["img"],"destination":a["img_src"],"permanent":False} for a in ART if a.get("img_src") and a.get("img","").startswith("/assets/thumbnails/")]
+    write("vercel.json",json.dumps({"cleanUrls":True,"trailingSlash":True,"redirects":redirects,"headers":[{"source":"/(.*)","headers":[
+      {"key":"Content-Security-Policy","value":csp},
       {"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},
       {"key":"X-Frame-Options","value":"SAMEORIGIN"},{"key":"Permissions-Policy","value":"camera=(), microphone=(), geolocation=()"}]}]},indent=2))
     write("assets/search-index.json",json.dumps(SEARCH,indent=1))
     urls=sorted(set(PAGES))
-    sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{SITE}{u}</loc><lastmod>2026-12-30</lastmod></url>\n" for u in urls if u!="/404.html")+"</urlset>\n"
+    sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{SITE}{u}</loc><lastmod>2026-12-30</lastmod></url>\n" for u in urls if u not in ("/404.html","/search/"))+"</urlset>\n"
     write("sitemap.xml",sm)
     return urls
 def main():

@@ -357,3 +357,78 @@ dict(title="What Is Launch Control and Is It Bad for Your Car?",
  sources=[("Automotive performance hub","https://automotive-teal.vercel.app/performance/")],
  internal=[("Acceleration hub","/performance/acceleration/"),("Horsepower vs torque","/articles/horsepower-vs-torque-explained/"),("How turbochargers work","/articles/how-turbochargers-work/"),("Glossary: torque","/glossary/torque/")]),
 ]
+
+# --- SEO/length/thumbnail fixes, 30 Dec 2026 audit (dates unchanged) ---
+_SEO = [
+ ("Crossover vs SUV: What Is the Real Difference?",
+  "Crossover vs SUV: unibody vs body-on-frame construction, comfort, towing, off-road ability and running costs compared so you choose by use, not looks."),
+ ("How to Spot Sponsored or Fake Car Reviews",
+  "Sponsored car reviews disclosure checks: paid partnerships, affiliate links, press trips and invented road tests, and how to verify a verdict."),
+ ("Buying a Used Electric Car: Battery Health Checks",
+  "Buying a used electric car: battery health checks that matter, state of health evidence, charging history and warranty questions before you pay."),
+ ("Lease vs Buy a Car: Costs Over 3 and 6 Years",
+  "Lease vs buy a car over 3 and 6 years: payments, mileage limits, equity, fees and total cost, with CFPB guidance on what each payment covers."),
+ ("How to Check Car Fluids Safely",
+  "How to check car fluids safely: engine oil, coolant, brake and washer fluid levels, correct specifications and warning signs that need a workshop."),
+ ("Car Won't Start but Lights Work: Safe Checks",
+  "Car won't start but lights work: battery, starter, alternator and connection checks in a safe order, and when to stop and call for help."),
+ ("How to Charge an Electric Car Without a Driveway",
+  "Charge an EV without a driveway: workplace, public Level 2, DC fast and permitted outlet charging, with AFDC range-per-hour figures and planning."),
+ ("Do Hybrid Cars Need to Be Plugged In?",
+  "Do hybrid cars need plugging in? Mild, full and plug-in hybrids explained, how each charges, and which suits your driving and parking."),
+ ("What Is a Software-Defined Vehicle?",
+  "Software-defined vehicle explained: central and zonal computing, over-the-air updates, cybersecurity and what buyers should ask before choosing."),
+ ("What Is Launch Control? Is It Bad for Your Car?",
+  "Launch control car guide: how it works, clutch and transmission wear, temperature limits, warranty logging and when not to use it."),
+]
+for _d, (_t, _m) in zip(DAILY, _SEO):
+    _d["seo_title"] = _t
+    _d["meta"] = _m
+    _slug = __import__("re").sub(r"[^a-z0-9]+", "-", _d["title"].lower()).strip("-")
+    _d["img_src"] = _d["img"]
+    _d["img"] = f"/assets/thumbnails/{_slug}.jpg"
+
+_EXTRA_SOURCES = {
+ 3: [("Consumer Financial Protection Bureau: leasing versus buying a car",
+      "https://www.consumerfinance.gov/ask-cfpb/what-should-i-know-about-leasing-versus-buying-a-car-en-815/")],
+ 4: [("NHTSA: summer driving tips and fluid level checks",
+      "https://www.nhtsa.gov/summer-driving-tips")],
+ 5: [("AAA: 14 reasons why your car won't start",
+      "https://www.aaa.com/autorepair/articles/14-reasons-why-your-car-wont-start")],
+ 9: [("Nissan Z owner's manual: launch control warnings and temperature limits",
+      "https://www.manua.ls/nissan/z-2024/manual?p=209")],
+ 1: [("FTC Endorsement Guides: what people are asking",
+      "https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking")],
+ 6: [("U.S. DOE Alternative Fuels Data Center: charging electric vehicles at home",
+      "https://afdc.energy.gov/fuels/electricity-charging-home")],
+}
+for _i, _srcs in _EXTRA_SOURCES.items():
+    for _s in _srcs:
+        if _s not in DAILY[_i]["sources"]:
+            DAILY[_i]["sources"].append(_s)
+
+_EXPAND = {
+1: ("What the disclosure rules actually require",
+ "<p>In the United States, the Federal Trade Commission's Endorsement Guides rest on a simple principle: endorsements must be honest and not misleading, and a connection between an endorser and a marketer that readers would not expect, and that would affect how they judge the endorsement, should be disclosed clearly and conspicuously. The FTC gives being paid, or given something of value, as the standard example. A free press trip, a loaned car for a month, an affiliate commission on every sale, or a relative employed by the brand can all be material connections.</p>"
+ "<p>Rules differ by country, and this guide is global, so treat the FTC position as a floor for your own judgement rather than a legal map. In the United Kingdom and much of Europe, advertising regulators likewise require paid content to be identifiable as advertising before a reader engages with it. Wherever you live, apply the same reader test: could you tell, before the verdict, who paid, who provided the car, and whether the reviewer earns money if you buy? If the answer is buried in small print at the end, the disclosure has failed its purpose even if a lawyer could defend it.</p>"
+ "<p>Also separate disclosure from quality. A clearly labelled sponsored video can still contain accurate measurements, and an unpaid review can still be careless. Disclosure tells you about incentives; evidence tells you about the car. You need both. Cross-check any sponsored claim that matters, such as range, charging speed or running costs, against the manufacturer specification for your market and at least one independent source that tested the same trim.</p>"),
+3: ("What official guidance says about the two payments",
+ "<p>The U.S. Consumer Financial Protection Bureau describes leasing as an agreement to use a vehicle for a set number of months and miles, and warns that lease payments do not go toward owning the car unless the lease includes a purchase option. It notes that a typical lease runs two to four years, most leases restrict mileage to 10,000 to 15,000 miles per year with fees for excess mileage and wear, and ending a lease early can bring expensive early termination charges. A typical auto loan, by contrast, runs three to seven years, and each payment builds equity in a vehicle you keep.</p>"
+ "<p>Use those ranges to sanity-check any quote. If a lease allows far fewer miles than you drive, the cheap monthly payment is an illusion, because excess-mile fees arrive at the end. If a loan stretches to seven years to match a lease payment, you are comparing a two-to-four-year rental with a seven-year purchase and the interest bill that comes with it. Compare total cost over the same period, three years against three years and six against six, including upfront payments, fees, insurance differences, maintenance, mileage penalties and what you own at the end.</p>"
+ "<p>Negotiate the parts the CFPB identifies as negotiable: the vehicle cost, the residual value, the mileage limit and upfront amounts. The residual value matters twice, because it sets both the depreciation you pay for during the lease and the price if you later buy the car. Get every figure in writing for your market, because tax treatment of leases and loans differs by country and state.</p>"),
+6: ("Charging speeds in real numbers",
+ "<p>Planning without a driveway works when you match charging speed to parked time. The U.S. Department of Energy's Alternative Fuels Data Center estimates that Level 1 charging from a standard 120-volt outlet adds roughly 2 to 5 miles of range per hour, Level 2 charging adds about 10 to 30 miles per hour, and DC fast charging can add 100 to 200 or more miles in 30 minutes. Those are planning ranges, not promises: your vehicle, the station's power, battery temperature and state of charge all move the result.</p>"
+ "<p>Work the arithmetic on your own week. If you drive 150 miles a week, one three-hour Level 2 session while you work, shop or train can cover much of it, with a short DC fast top-up as backup. If you drive 400 miles a week, you need either dependable workplace charging or a regular fast-charging stop built into a journey you already make. Drivers who struggle without a driveway usually have high mileage and no anchor location where the car sits for hours; drivers who cope well have at least one.</p>"
+ "<p>Before buying, test the plan for two weeks in a petrol car: note where you park, for how long, and whether a charger there is compatible, working, fairly priced and free when you need it. Check connector type, session and idle fees, opening hours and whether the bay is reserved for customers. Permission matters too: never assume a workplace, landlord or neighbour's outlet is yours to use. Ask first, agree how electricity is paid for, and confirm the outlet and cordset are suitable.</p>"),
+8: ("Domain, zonal and central architectures",
+ "<p>Older cars organise electronics by function. Powertrain, body, infotainment and driver-assistance systems each have their own controllers, often more than a hundred electronic control units in a premium model, wired point to point. This domain architecture works, but every new feature means new hardware, new wiring and software that is hard to update as a whole.</p>"
+ "<p>A software-defined vehicle moves toward zonal architecture, where controllers are organised by physical location in the car. A zone controller near each corner handles local sensors, lights, motors and power distribution, then talks over a fast in-vehicle network to one or a few central computers. Shorter local wiring can cut harness length and weight, and shared central compute means features are delivered and updated in software rather than by adding a new box for each function. IBM's explainer, linked in the sources, describes the same shift from fixed hardware functions to an updatable platform.</p>"
+ "<p>That power brings obligations. Safety-critical software is developed under functional safety standards such as ISO 26262, and vehicle cybersecurity under ISO/SAE 21434, because an over-the-air update path is also an attack path if it is not authenticated and encrypted. As a buyer, ask four questions: which systems can be updated over the air, how long will security updates be provided, what happens if an update fails midway, and which features depend on a subscription after purchase. A car that improves after delivery is only good value if the maker keeps supporting it.</p>"),
+9: ("What manufacturers warn about wear and temperature",
+ "<p>Manufacturer manuals are blunt about launch control. Nissan's Z owner's manual warns that frequent use increases the load on powertrain parts such as the clutch and transmission compared with normal driving, and that the clutch on manual models will wear out more quickly. The same manual limits use to a temperature window, with engine coolant and automatic transmission fluid between 60 and 100 degrees Celsius in that model's guidance, and warns against use on slippery or wet roads. Those figures belong to that car, but the pattern is general: launch control is engineered for occasional use inside strict conditions, not for repetition at every traffic light.</p>"
+ "<p>Heat is the mechanism. A launch holds engine speed high and engages the clutch or torque converter against full braking force, then releases a large torque spike through gears, shafts, differential and tires. Each attempt heats clutch packs and transmission fluid, and repeated attempts without cooling time multiply wear. That is why many systems disable launch control until the car is warmed up, count the number of launches, or refuse further launches until temperatures fall.</p>"
+ "<p>Protect yourself in three ways. First, follow the exact procedure and limits in your own manual for your model year and market, including any break-in mileage. Second, assume launches are logged, and check warranty, finance and hire terms before using the feature on a car you do not own outright. Third, use it only where it is legal and safe, ideally a closed course, on a dry surface with correct tire pressures. The stopwatch gain is small; a clutch or transmission bill is not.</p>"),
+}
+for _i, (_h, _html) in _EXPAND.items():
+    if _h not in [s[0] for s in DAILY[_i]["sections"]]:
+        DAILY[_i]["sections"].append((_h, _html))

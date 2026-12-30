@@ -44,3 +44,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1
 @media(max-width:980px){.menu{display:none}.menu.open{display:block;position:absolute;top:100%;left:0;right:0;background:var(--surface);padding:18px;border-bottom:1px solid var(--line)}.mega{position:static;transform:none;opacity:1;pointer-events:auto;box-shadow:none;width:auto}.burger{display:block;margin-left:auto}.hero-grid,.split,.newsletter,.tool-grid,.article-layout{grid-template-columns:1fr}.grid,.grid4,.brand-grid,.foot{grid-template-columns:repeat(2,1fr)}.toc{position:static}.compare{grid-template-columns:1fr}.vs{margin:auto}}
 @media(max-width:560px){.grid,.grid4,.grid2,.brand-grid,.foot{grid-template-columns:1fr}.hero-grid{padding-top:42px}.newsletter{padding:26px}h1{font-size:2.5rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.thumb-img{width:100%;height:180px;object-fit:cover;border-radius:16px;margin:-6px -6px 16px;display:block}
+.article-hero-img{width:100%;height:auto;border-radius:20px;display:block}
+.prose figure{margin:0 0 28px}.prose figcaption{color:var(--muted);font-size:.9rem;margin-top:10px}
+.prose table{margin:22px 0}

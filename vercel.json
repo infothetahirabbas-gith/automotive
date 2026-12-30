@@ -1,10 +1,66 @@
 {
   "cleanUrls": true,
   "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/assets/thumbnails/crossover-vs-suv-what-is-the-real-difference.jpg",
+      "destination": "https://images.pexels.com/photos/18858941/pexels-photo-18858941.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/how-to-spot-sponsored-or-fake-car-reviews-before-you-trust-a-verdict.jpg",
+      "destination": "https://images.pexels.com/photos/12225457/pexels-photo-12225457.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/how-to-buy-a-used-electric-car-battery-health-checks-that-matter.jpg",
+      "destination": "https://images.pexels.com/photos/9799736/pexels-photo-9799736.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/lease-vs-buy-a-car-which-costs-less-over-3-and-6-years.jpg",
+      "destination": "https://images.pexels.com/photos/4173191/pexels-photo-4173191.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/how-to-check-car-fluids-safely-oil-coolant-brake-and-washer-fluid.jpg",
+      "destination": "https://images.pexels.com/photos/13065690/pexels-photo-13065690.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/car-won-t-start-but-lights-work-causes-and-safe-checks-in-order.jpg",
+      "destination": "https://images.pexels.com/photos/8985860/pexels-photo-8985860.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/how-to-charge-an-electric-car-without-a-driveway.jpg",
+      "destination": "https://images.pexels.com/photos/32472665/pexels-photo-32472665.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/do-hybrid-cars-need-to-be-plugged-in-mild-full-and-plug-in-hybrids-explained.jpg",
+      "destination": "https://images.pexels.com/photos/3846205/pexels-photo-3846205.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/what-is-a-software-defined-vehicle-the-car-as-an-updatable-platform.jpg",
+      "destination": "https://images.pexels.com/photos/35262608/pexels-photo-35262608.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/what-is-launch-control-and-is-it-bad-for-your-car.jpg",
+      "destination": "https://images.pexels.com/photos/5063629/pexels-photo-5063629.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://images.pexels.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+        },
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"

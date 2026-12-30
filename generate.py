@@ -165,11 +165,33 @@ TEMPLATE={
  "technology":("Template D: Technology Article","How it works, components, applications, advantages, limitations, industry developments and sources."),
  "industry":("Template E: Industry Article","Background, key development, companies involved, verified facts, market context, implications and sources.")}
 
+def toc_html(items):
+    lis=""
+    for href,label,subs in items:
+        sub=""
+        if subs:
+            sub="<ul>"+"".join(f'<li><a href="{h}">{esc(l)}</a></li>' for h,l in subs)+"</ul>"
+        lis+=f'<li><a href="{href}">{esc(label)}</a>{sub}</li>'
+    return ('<details class="toc-details"><summary aria-label="Table of Contents, expand or collapse">'
+            '<span>Table of Contents</span><span class="toc-arrow" aria-hidden="true"></span></summary>'
+            f'<nav aria-label="Table of Contents"><ul>{lis}</ul></nav></details>')
+
 def daily_body(a):
     tname,tdesc=TEMPLATE[a['type']]
-    toc="".join(f'<a href="#section-{i}">{esc(h)}</a>' for i,(h,_) in enumerate(a['sections'],1))
-    secs="".join(f'<h2 id="section-{i}">{esc(h)}</h2>{html_}' for i,(h,html_) in enumerate(a['sections'],1))
-    faqs="".join(f"<h3>{esc(q)}</h3><p>{esc(ans)}</p>" for q,ans in a['faqs'])
+    toc_items=[]; secs=""
+    for i,(h,html_) in enumerate(a['sections'],1):
+        subs=[]
+        def _h3(m,i=i,subs=subs):
+            label=re.sub(r"<[^>]+>","",m.group(1)).strip()
+            hid=f"section-{i}-{len(subs)+1}"
+            subs.append((f"#{hid}",label))
+            return f'<h3 id="{hid}">{m.group(1)}</h3>'
+        html_=re.sub(r"<h3>(.*?)</h3>",_h3,html_,flags=re.S)
+        secs+=f'<h2 id="section-{i}">{esc(h)}</h2>{html_}'
+        toc_items.append((f"#section-{i}",h,subs))
+    faqs="".join(f'<h3 id="faq-{i}">{esc(q)}</h3><p>{esc(ans)}</p>' for i,(q,ans) in enumerate(a['faqs'],1))
+    toc_items+=[("#checklist","Checklist",[]),("#faqs","FAQs",[(f"#faq-{i}",q) for i,(q,_) in enumerate(a['faqs'],1)]),("#sources","Sources and method",[])]
+    toc=toc_html(toc_items)
     srcs="".join(f'<li><a href="{u}" rel="noopener">{esc(l)}</a></li>' for l,u in a['sources'])
     links=" | ".join(f'<a href="{u}">{esc(l)}</a>' for l,u in a['internal'])
     words=len(re.sub(r"<[^>]+>"," ",a['intro']+" ".join(h+" "+x for h,x in a['sections'])).split())
@@ -183,7 +205,7 @@ def daily_body(a):
     return f'''<section class="page-hero"><div class="wrap"><span class="mono">{esc(CAT[a['cat']][1])} | {esc(a.get('sub',''))} | {tname}</span><h1>{esc(a['title'])}</h1><p class="lede">{esc(a['dek'])}</p>
 <p class="meta"><span>By Automotive Editorial Team</span><span>Published 30 Dec 2026</span><span>Updated 30 Dec 2026</span><span>Reading time {mins} minutes</span></p>
 <button class="icon-btn" data-save="{a['url']}">Save guide</button></div></section>
-<section class="block"><div class="wrap article-layout"><aside class="toc"><strong>Table of contents</strong>{toc}<a href="#checklist">Checklist</a><a href="#faqs">FAQs</a><a href="#sources">Sources and method</a></aside>
+<section class="block"><div class="wrap article-layout"><aside class="toc">{toc}</aside>
 <article class="prose"><figure><img class="article-hero-img" src="{a['img']}" alt="{esc(a['alt'])}" width="1200" height="800"><figcaption>{esc(a['alt'])}. {esc(a['credit'])}.</figcaption></figure>
 <p>{esc(a['intro'])}</p>{safety}{secs}
 <h2 id="checklist">Practical checklist</h2><ul>{''.join(f'<li>{esc(c)}</li>' for c in a['checklist'])}</ul>
@@ -205,12 +227,12 @@ def article_body(a):
         safety='<div class="callout"><strong>Safety boundary:</strong> Brakes, steering, airbags, fuel systems, structural repairs and high voltage EV components require qualified professionals and manufacturer procedures. Educational information is not a workshop manual.</div>'
     if a['type']=="review":
         safety='<div class="callout"><strong>Review honesty:</strong> This launch guide is research based education. It does not claim a physical road test, ownership experience or rating.</div>'
-    toc="".join(f'<a href="#section-{i}">{esc(p)}</a>' for i,p in enumerate(a['points'],1))
+    toc=toc_html([(f"#section-{i}",p,[]) for i,p in enumerate(a['points'],1)]+[("#checklist","Checklist",[]),("#sources","Sources and method",[])])
     rel=related(a['cat'],3,a['slug'])
     return f'''<section class="page-hero"><div class="wrap"><span class="mono">{esc(CAT[a['cat']][1])} | {tname}</span><h1>{esc(a['title'])}</h1><p class="lede">{esc(a['dek'])}</p>
 <p class="meta"><span>By Automotive Editorial Team</span><span>Published 26 Dec 2026</span><span>Updated 26 Dec 2026</span><span>Reading time 6 minutes</span></p>
 <button class="icon-btn" data-save="{a['url']}">Save guide</button></div></section>
-<section class="block"><div class="wrap article-layout"><aside class="toc"><strong>Table of contents</strong>{toc}<a href="#checklist">Checklist</a><a href="#sources">Sources and method</a></aside>
+<section class="block"><div class="wrap article-layout"><aside class="toc">{toc}</aside>
 <article class="prose"><div class="thumb red" role="img" aria-label="Stylised automotive editorial illustration"></div>
 <p>{esc(a['dek'])} This guide is written for a global audience across the United States, United Kingdom, Canada, Australia, Europe and other markets. Where price, specification, regulation, tax, emissions or availability can differ, the market must be named and checked separately.</p>
 <p><strong>Template structure:</strong> {esc(tdesc)}</p>{safety}{sections}

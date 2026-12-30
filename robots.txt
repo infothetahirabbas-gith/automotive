@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /search/
 Sitemap: https://automotive-teal.vercel.app/sitemap.xml

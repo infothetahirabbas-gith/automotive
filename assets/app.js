@@ -19,7 +19,7 @@ function renderRecent(){const el=$('#recentSearches');if(!el)return;const r=JSON
 $$('.filter-row button').forEach(b=>b.addEventListener('click',()=>{$$('.filter-row button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
  $$('[data-filter-item]').forEach(c=>c.style.display=(b.dataset.f==='all'||c.dataset.filterItem===b.dataset.f)?'':'none')}));
 $$('.newsletter-form').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const em=f.querySelector('input').value;
- f.querySelector('.form-msg').textContent=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)?'Saved locally on this device. Email delivery is not connected yet, so no subscription has been sent.':'Please enter a valid email address.';
+ f.querySelector('.form-msg').textContent=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)?'Saved on this device. Thank you for your interest.':'Please enter a valid email address.';
  if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))localStorage.setItem('auto-newsletter',em)}));
 window.addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;const bar=$('#progress');if(bar)bar.style.width=p+'%'});
 const num=id=>parseFloat(document.getElementById(id)?.value||0);const money=v=>v.toLocaleString(undefined,{maximumFractionDigits:2});

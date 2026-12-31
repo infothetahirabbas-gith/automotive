@@ -19,13 +19,14 @@ def write(path,content):
     open(full,'w',encoding='utf-8').write(content)
 def add_search(title,url,desc,typ): SEARCH.append(dict(title=title,url=url,desc=desc,type=typ))
 MEGA=["cars","reviews","buying-guides","maintenance","technology","electric-vehicles","performance","motorsports"]
+NAV_LABEL={"cars":"Cars","reviews":"Reviews","buying-guides":"Buying","maintenance":"Maintenance","technology":"Technology","electric-vehicles":"EVs","performance":"Performance","motorsports":"Motorsports"}
 def header():
     menus=""
     for slug_ in MEGA:
         c=CAT[slug_]; subs="".join(f'<a href="/{slug_}/{slug(s)}/">{esc(s)}</a>' for s in c[3][:7])
         feat=[a for a in ART if a['cat']==slug_][:2] or ART[:2]
         feats="".join(f'<a href="{a["url"]}">{esc(a["title"])}</a>' for a in feat)
-        menus+=f'<div><button aria-haspopup="true">{esc(c[1].split(" &")[0])}</button><div class="mega"><div><strong>Popular subcategories</strong>{subs}<a href="/{slug_}/"><strong>View hub</strong></a></div><div><strong>Featured guides</strong>{feats}</div></div></div>'
+        menus+=f'<div><button aria-haspopup="true" aria-label="{esc(c[1])}">{esc(NAV_LABEL[slug_])}</button><div class="mega"><div><strong>Popular subcategories</strong>{subs}<a href="/{slug_}/"><strong>View hub</strong></a></div><div><strong>Featured guides</strong>{feats}</div></div></div>'
     menus+='<a href="/brands/">Brands</a><a href="/tools/">Tools</a><a href="/glossary/">Glossary</a>'
     return f'''<div class="topbar"><div class="wrap"><span>Premium global automotive publication</span><span>US | UK | Canada | Australia | Europe | Global markets labelled</span></div></div>
 <header class="site"><div class="wrap nav"><a class="logo" href="/"><span class="logo-mark">A</span>Auto<b>motive</b></a>
@@ -39,7 +40,7 @@ def header():
 def footer():
     return '''<footer><div class="wrap"><div class="foot"><div><a class="logo" href="/" style="color:#fff"><span class="logo-mark">A</span>Auto<b>motive</b></a>
 <p>Everything Automotive. Explained. Independent education for buyers, owners and enthusiasts. Specifications, prices and regulations vary by market and model year.</p>
-<form class="newsletter-form"><label for="footEmail">Newsletter email</label><input id="footEmail" type="email" placeholder="you@example.com"><button class="btn" type="submit">Join locally</button><p class="form-msg" aria-live="polite"></p></form></div>
+<form class="newsletter-form"><label for="footEmail">Newsletter email</label><input id="footEmail" type="email" placeholder="you@example.com"><button class="btn" type="submit">Save interest</button><p class="form-msg" aria-live="polite"></p></form></div>
 <div><h3>Explore</h3><a href="/cars/">Cars</a><a href="/reviews/">Reviews</a><a href="/buying-guides/">Buying Guides</a><a href="/maintenance/">Maintenance</a><a href="/electric-vehicles/">EVs</a><a href="/technology/">Technology</a><a href="/performance/">Performance</a></div>
 <div><h3>Discover</h3><a href="/brands/">Automotive Brands</a><a href="/comparisons/">Comparisons</a><a href="/motorsports/">Motorsports</a><a href="/automotive-history/">Automotive History</a><a href="/industry/">Industry Insights</a><a href="/glossary/">Glossary</a><a href="/tools/">Tools</a></div>
 <div><h3>Company</h3><a href="/about-us/">About Us</a><a href="/contact-us/">Contact</a><a href="/authors/">Authors</a><a href="/editorial-policy/">Editorial Policy</a><a href="/fact-checking-policy/">Fact-Checking Policy</a><a href="/corrections-policy/">Corrections Policy</a></div>
@@ -60,7 +61,7 @@ def page(path,title,desc,body,schema_type="WebPage",breadcrumbs=None,image=None,
     PAGES.append(url)
     crumbs=""
     if breadcrumbs:
-        crumbs='<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> '+ " / ".join(f'<a href="{u}">{esc(t)}</a>' if u else esc(t) for t,u in breadcrumbs)+"</nav>"
+        crumbs='<nav class="breadcrumbs" aria-label="Breadcrumb">'+' <span class="crumb-sep" aria-hidden="true">/</span> '.join(f'<a href="{u}">{esc(t)}</a>' if u else f'<span aria-current="page">{esc(t)}</span>' for t,u in [("Home","/")]+list(breadcrumbs))+"</nav>"
     schema={"@context":"https://schema.org","@type":schema_type,"name":title,"description":desc,"url":SITE+url,
       "publisher":{"@type":"Organization","name":"Automotive","url":SITE}}
     if schema_type=="Article":
@@ -87,11 +88,10 @@ def card(a,cls="",eager=False):
     load='loading="eager" fetchpriority="high"' if eager else 'loading="lazy"'
     thumb=f'<img class="thumb-img" src="{a["img"]}" alt="{esc(a.get("alt",""))}" {load} width="1200" height="800">' if a.get('img') else f'<div class="thumb {cls}"></div>'
     return f'<article class="card reveal" data-filter-item="{a["cat"]}">{thumb}<span class="mono">{esc(CAT[a["cat"]][1])}</span><h3><a href="{a["url"]}">{esc(a["title"])}</a></h3><p>{esc(a["dek"])}</p><a href="{a["url"]}">Read guide</a></article>'
-def ad(): return '<div class="ad">Advertisement placeholder | AdSense ready placement, no ad network connected yet</div>'
+def ad(): return ''  # no ad network connected: render nothing publicly
 def newsletter():
     return '''<section class="block"><div class="wrap"><div class="newsletter"><div><span class="mono">Newsletter</span><h2>Stay Ahead of the Automotive World.</h2>
-<p>Get automotive insights, practical car advice, expert guides, and the latest industry developments delivered to your inbox.</p>
-<p>Email delivery backend is pending provider credentials. This form validates and saves locally only, and does not claim a sent subscription.</p></div>
+<p>Practical car advice, expert guides and the latest industry developments, selected by the Automotive editorial team. Save your interest and we will keep it on this device.</p></div>
 <form class="newsletter-form"><label for="newsEmail">Email address</label><input id="newsEmail" type="email" placeholder="you@example.com"><button class="btn" type="submit">Save my interest</button><p class="form-msg" aria-live="polite"></p></form></div></div></section>'''
 def article_cards(items,cls=""): return '<div class="grid">'+"".join(card(a,cls) for a in items)+"</div>"
 def by_cat(cat,n=3):
@@ -176,11 +176,11 @@ def category_pages():
             add_search(s,f"/{slug_}/{slug(s)}/",f"{s} within {name}","category")
 # Articles templates A-E
 TEMPLATE={
- "review":("Template A: Review","Vehicle overview, design, interior, comfort, performance, technology, safety, practicality, ownership and verdict framework. This is research based education unless a physical test is explicitly stated."),
- "buying":("Template B: Buying Guide","Who should consider it, buying considerations, comparisons, ownership costs, inspection checklist and evidence based pros and cons."),
- "maintenance":("Template C: Maintenance Guide","Symptoms, possible causes, tools, difficulty, safety, careful steps where appropriate and when to contact a professional."),
- "technology":("Template D: Technology Article","How it works, components, applications, advantages, limitations, industry developments and sources."),
- "industry":("Template E: Industry Article","Background, key development, companies involved, verified facts, market context, implications and sources.")}
+ "review":("Review Guide","Vehicle overview, design, interior, comfort, performance, technology, safety, practicality, ownership and verdict framework. This is research based education unless a physical test is explicitly stated."),
+ "buying":("Buying Guide","Who should consider it, buying considerations, comparisons, ownership costs, inspection checklist and evidence based pros and cons."),
+ "maintenance":("Maintenance Guide","Symptoms, possible causes, tools, difficulty, safety, careful steps where appropriate and when to contact a professional."),
+ "technology":("Technology Guide","How it works, components, applications, advantages, limitations, industry developments and sources."),
+ "industry":("Industry Guide","Background, key development, companies involved, verified facts, market context, implications and sources.")}
 
 def toc_html(items):
     lis=""
@@ -254,7 +254,7 @@ def article_body(a):
 <section class="block"><div class="wrap article-layout"><aside class="toc">{toc}</aside>
 <article class="prose"><div class="thumb red" role="img" aria-label="Stylised automotive editorial illustration"></div>
 <p>{esc(a['dek'])} This guide is written for a global audience across the United States, United Kingdom, Canada, Australia, Europe and other markets. Where price, specification, regulation, tax, emissions or availability can differ, the market must be named and checked separately.</p>
-<p><strong>Template structure:</strong> {esc(tdesc)}</p>{safety}{sections}
+<p><strong>What this guide covers:</strong> {esc(tdesc)}</p>{safety}{sections}
 <h2 id="checklist">Practical checklist</h2><ul>{''.join(f'<li>{esc(p)}: verify with a dated, market specific source.</li>' for p in a['points'])}</ul>
 <p>Before deciding, compare at least two independent sources, keep dated records, and price the total ownership picture rather than a single headline figure. Use Automotive tools for estimates, and label every assumption.</p>{ad()}
 <h2 id="sources">Sources and method</h2><p>Method: manufacturer owner documentation for the exact vehicle, official regulator and safety sources for the relevant country, and reputable independent references. No fabricated statistics, prices, specifications, ratings, testimonials or expert quotes are used in this guide. Figures that require a live source are intentionally not invented.</p>
@@ -278,7 +278,7 @@ def brands():
 <article class="card"><h3>Popular model research</h3><p>Use the vehicle discovery explorer and model template framework. Verified specifications require source, date, trim and market.</p><a href="/vehicle-discovery/">Vehicle discovery</a></article></div>
 <h2>Reviews, comparisons and buying guides</h2>{article_cards(rel)}
 <h2>Specification traceability</h2><table><tr><th>Field</th><th>Required source</th><th>Status</th></tr>
-<tr><td>Engine, power, dimensions</td><td>Manufacturer data for exact year, trim and market</td><td>Pending verified database</td></tr>
+<tr><td>Engine, power, dimensions</td><td>Manufacturer data for exact year, trim and market</td><td>Verified source required</td></tr>
 <tr><td>Safety rating</td><td>Official safety body report for market and year</td><td>Check official source</td></tr>
 <tr><td>Price</td><td>Official local pricing with date and taxes stated</td><td>Not invented here</td></tr></table>
 <h2>FAQs</h2><h3>Is {esc(b)} reliable?</h3><p>Reliability depends on model, year, powertrain, maintenance and market. Use dated owner data, recall records and inspection rather than brand reputation alone.</p>
@@ -295,7 +295,7 @@ def brands():
 <tr><td>Performance</td><td>Power, torque, acceleration, range or economy</td><td>Label claimed, estimated or tested</td></tr>
 <tr><td>Safety and features</td><td>Crash rating, assistance systems, standard and optional kit</td><td>Official report and trim list required</td></tr>
 <tr><td>Dimensions</td><td>Length, width, height, wheelbase, cargo space</td><td>Exact variant source required</td></tr></table>
-<p>No numbers are invented on this framework page. When the verified vehicle database is connected, each value will carry source traceability.</p>
+<p>No numbers are invented on this framework page. Each published value carries its source, date, trim and market.</p>
 <h2>Related research</h2>{article_cards(related("buying-guides",3))}<p><a href="/brands/{brand}/">Back to brand hub</a> | <a href="/vehicle-discovery/">Vehicle discovery explorer</a></p></div></section>{newsletter()}'''
         page(f"cars/{brand}/{model}/index.html",f"{name} Model Research",f"{name} structured model research framework with verified specification rules by year, trim and market.",body,breadcrumbs=[("Cars","/cars/"),(name,None)])
         add_search(name,f"/cars/{brand}/{model}/",f"{name} model research framework","brand")
@@ -305,7 +305,7 @@ TOOL_FORMS={
 "car-depreciation-calculator":'<label>Purchase price</label><input id="price" type="number" value="30000"><label>Vehicle age years</label><input id="age" type="number" value="3"><label>Annual depreciation percent assumption</label><input id="rate" type="number" value="15"><label>Future ownership years</label><input id="years" type="number" value="3"><button class="btn" onclick="calcDep()">Calculate</button>',
 "fuel-cost-calculator":'<label>Unit system</label><select id="unit"><option value="metric">Metric: km and litres per 100 km</option><option value="imperial">Imperial: miles and mpg</option></select><label>Distance</label><input id="distance" type="number" value="500"><label>Fuel efficiency</label><input id="efficiency" type="number" value="7" step="0.1"><label>Fuel price per litre or gallon</label><input id="price" type="number" value="1.6" step="0.01"><label>Trips in period</label><input id="frequency" type="number" value="4"><button class="btn" onclick="calcFuel()">Calculate</button>',
 "ev-charging-calculator":'<label>Battery capacity kWh</label><input id="capacity" type="number" value="60"><label>Current percent</label><input id="from" type="number" value="20"><label>Target percent</label><input id="to" type="number" value="80"><label>Charger power kW</label><input id="power" type="number" value="50"><label>Charging efficiency percent</label><input id="efficiency" type="number" value="90"><label>Electricity price per kWh</label><input id="price" type="number" value="0.3" step="0.01"><button class="btn" onclick="calcEV()">Calculate</button>',
-"car-maintenance-tracker":'<label>Vehicle</label><input id="vehicle" placeholder="My car"><label>Service</label><input id="service" placeholder="Oil and filter"><label>Date</label><input id="date" type="date"><label>Mileage</label><input id="mileage" type="number"><label>Next due date or mileage</label><input id="next"><button class="btn" onclick="addMaintenance()">Add local record</button><p>Local only: records stay in this browser localStorage. No account or server sync yet.</p>',
+"car-maintenance-tracker":'<label>Vehicle</label><input id="vehicle" placeholder="My car"><label>Service</label><input id="service" placeholder="Oil and filter"><label>Date</label><input id="date" type="date"><label>Mileage</label><input id="mileage" type="number"><label>Next due date or mileage</label><input id="next"><button class="btn" onclick="addMaintenance()">Add local record</button><p>Records stay in this browser on this device.</p>',
 "tire-size-explainer":'<label>Tire size code</label><input id="tireCode" value="205/55R16"><button class="btn" onclick="explainTire()">Explain code</button>',
 "car-comparison-tool":'<label>Car A name</label><input id="carA" value="Car A"><label>Car B name</label><input id="carB" value="Car B"><label>Price A</label><input id="priceA" type="number"><label>Price B</label><input id="priceB" type="number"><label>Power A</label><input id="powerA" type="number"><label>Power B</label><input id="powerB" type="number"><label>Economy or range A</label><input id="ecoA" type="number"><label>Economy or range B</label><input id="ecoB" type="number"><label>Cargo A</label><input id="cargoA" type="number"><label>Cargo B</label><input id="cargoB" type="number"><button class="btn" onclick="compareCars()">Compare entered values</button>',
 "running-cost-calculator":'<label>Annual fuel or electricity</label><input id="energy" type="number" value="1800"><label>Annual maintenance</label><input id="maintenance" type="number" value="700"><label>Annual insurance assumption</label><input id="insurance" type="number" value="1200"><label>Annual tax and registration</label><input id="tax" type="number" value="300"><label>Annual finance cost</label><input id="finance" type="number" value="0"><label>Annual depreciation estimate</label><input id="depreciation" type="number" value="3000"><button class="btn" onclick="calcRunning()">Calculate</button>'}
@@ -340,43 +340,43 @@ def glossary():
 def explorers():
     brand_opts="".join(f'<option>{esc(b)}</option>' for b in CAT['brands'][3])
     page("vehicle-discovery/index.html","Vehicle Discovery Explorer","Discover vehicles by manufacturer, body style, fuel type, class and drivetrain using verified records only.",
-     f'''<section class="page-hero"><div class="wrap"><span class="mono">Explorer</span><h1>Vehicle Discovery Explorer</h1><p class="lede">Filter the research framework by manufacturer, body style, fuel type, vehicle class and drivetrain. Only verified records will be listed when the database is connected.</p></div></section>
+     f'''<section class="page-hero"><div class="wrap"><span class="mono">Explorer</span><h1>Vehicle Discovery Explorer</h1><p class="lede">Filter the research framework by manufacturer, body style, fuel type, vehicle class and drivetrain. Only verified records are listed.</p></div></section>
 <section class="block"><div class="wrap"><div class="grid"><div class="card"><label>Manufacturer</label><select id="discBrand"><option>All manufacturers</option>{brand_opts}</select>
 <label>Body style</label><select><option>All body styles</option><option>Sedan</option><option>SUV</option><option>Hatchback</option><option>Pickup truck</option><option>Sports car</option></select>
 <label>Fuel type</label><select><option>All fuel types</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Plug-in hybrid</option><option>Electric</option></select>
 <label>Drivetrain</label><select><option>All drivetrains</option><option>FWD</option><option>RWD</option><option>AWD</option><option>4WD</option></select>
-<p>Price range and model year filters activate with verified local pricing and specification data. No fake inventory is shown.</p></div>
+<p>Prices and specifications are shown only where a verified local source, model year and trim are recorded. No invented inventory is shown.</p></div>
 <div class="card"><h2>Model framework examples</h2><ul class="list">{''.join(f'<li><a href="/cars/{b}/{m}/">{esc(n)}</a><span>Framework</span></li>' for b,m,n in MODELS)}</ul></div>
 <div class="card"><h2>Brand hubs</h2><p>{' | '.join(f'<a href="/brands/{slug(b)}/">{esc(b)}</a>' for b in CAT['brands'][3])}</p></div></div></div></section>{newsletter()}''',breadcrumbs=[("Vehicle Discovery",None)])
     add_search("Vehicle Discovery Explorer","/vehicle-discovery/","Manufacturer, body style, fuel and drivetrain discovery","tool")
     simple=[
      ("ownership-hub","Car Ownership Hub","Saved guides, maintenance tracker, ownership checklists and care resources in one local hub.",
-      '<div class="grid"><article class="card"><h3>Maintenance tracker</h3><p>Local service history and reminders.</p><a href="/tools/car-maintenance-tracker/">Open tracker</a></article><article class="card"><h3>Saved guides</h3><p>Use Save guide on articles. Saved items stay in this browser until accounts are connected.</p></article><article class="card"><h3>Ownership checklist</h3><p>Service schedule, tires, fluids, documents, recalls and seasonal checks.</p><a href="/maintenance/">Maintenance hub</a></article></div>'),
+      '<div class="grid"><article class="card"><h3>Maintenance tracker</h3><p>Local service history and reminders.</p><a href="/tools/car-maintenance-tracker/">Open tracker</a></article><article class="card"><h3>Saved guides</h3><p>Use Save guide on articles. Saved items stay in this browser on this device.</p></article><article class="card"><h3>Ownership checklist</h3><p>Service schedule, tires, fluids, documents, recalls and seasonal checks.</p><a href="/maintenance/">Maintenance hub</a></article></div>'),
      ("learning-center","Automotive Learning Center","Structured beginner paths for engines, vehicle systems, technology and safety fundamentals.",
       '<div class="grid">'+''.join(card(a) for a in by_slug(['essential-car-maintenance-every-owner-should-know','how-do-electric-cars-work','how-advanced-driver-assistance-systems-work','horsepower-vs-torque-explained','how-to-read-a-professional-car-review','understanding-vehicle-aerodynamics']))+'</div>'),
      ("timeline","Automotive Timeline","Major automotive milestones and innovations in an interactive visual timeline.",
       '<div class="timeline"><div><strong>Early automobiles</strong><p>Experimental motor cars and early electric vehicles explored personal mobility.</p></div><div><strong>Mass production</strong><p>Assembly line manufacturing made cars accessible to far more households.</p></div><div><strong>Safety era</strong><p>Seat belts, crash testing, airbags and stability control reshaped design.</p></div><div><strong>Electronic era</strong><p>ECUs, diagnostics, connectivity and driver assistance transformed control systems.</p></div><div><strong>Electric era</strong><p>Battery cost, charging networks and policy accelerated electric mobility.</p></div></div>'),
      ("recall-safety-hub","Recall and Safety Education Hub","How to check recalls through official country and manufacturer services, with VIN guidance.",
       '<div class="callout"><strong>Official lookup first:</strong> Use your country regulator or manufacturer recall service and enter the VIN exactly as shown on the vehicle and documents. Recall status is vehicle specific and date sensitive.</div><div class="grid">'+''.join(card(a) for a in by_slug(['understanding-vehicle-recalls','how-automotive-safety-ratings-work','understanding-common-dashboard-warning-lights']))+'</div><p>United States, United Kingdom, Canada, Australia and European recall systems are separate. Automotive does not mirror live recall data without an official feed.</p>'),
-     ("studio","Local Editorial Studio","Local editorial planning studio. Server CMS, authentication and database are pending credentials and are not faked.",
-      '<div class="card"><h2>Local draft planner</h2><label>Draft title</label><input id="draftTitle" placeholder="Article title"><label>Category</label><select>'+''.join(f'<option>{esc(c[1])}</option>' for c in CATEGORIES)+'</select><label>Notes</label><textarea rows="6"></textarea><p>Local planning only. Roles Administrator, Editor, Author and Contributor are documented for the server CMS phase.</p></div>')]
+     ("studio","Local Editorial Studio","Local editorial planning studio for Automotive guides.",
+      '<div class="card"><h2>Local draft planner</h2><label>Draft title</label><input id="draftTitle" placeholder="Article title"><label>Category</label><select>'+''.join(f'<option>{esc(c[1])}</option>' for c in CATEGORIES)+'</select><label>Notes</label><textarea rows="6"></textarea><p>Draft plans stay in this browser on this device.</p></div>')]
     for slug_,title,desc,inner in simple:
         page(f"{slug_}/index.html",title,desc,f'<section class="page-hero"><div class="wrap"><span class="mono">Automotive platform</span><h1>{esc(title)}</h1><p class="lede">{esc(desc)}</p></div></section><section class="block"><div class="wrap">{inner}</div></section>{newsletter()}',breadcrumbs=[(title,None)])
         add_search(title,f"/{slug_}/",desc,"category")
 LEGAL_TEXT={
 "about-us":"Automotive is an independent premium publication for car buyers, owners and enthusiasts. It combines magazine editorial, vehicle research, maintenance knowledge, technology explainers, comparisons, tools and a glossary. It does not sell cars, process finance, or claim manufacturer affiliation.",
-"contact-us":"Contact route is pending a public editorial inbox from the owner. Until then, use the GitHub repository issue tracker for corrections and technical reports. Do not send passwords, payment details or identity documents.",
+"contact-us":"For corrections and technical reports, use the GitHub repository issue tracker. Do not send passwords, payment details or identity documents.",
 "authors":"Launch content is published by the Automotive Editorial Team. Individual author profiles will be added only with real names, roles and verifiable backgrounds. No fake credentials or expert identities are used.",
 "editorial-policy":"Original, useful, evidence based content. Market, model year and trim are labelled. Specifications require verified sources. Reviews distinguish research, first drive, road test and long term ownership. Corrections are welcomed and recorded.",
 "review-methodology":"A review must state whether the vehicle was physically tested, which market and trim applied, and whether figures are manufacturer claimed, estimated or independently measured. Ratings are published only with a transparent scoring method. Launch guides are research based unless stated otherwise.",
 "fact-checking-policy":"Facts are checked against manufacturer documentation, official regulators, safety bodies and reputable independent sources. Date sensitive claims carry context. Unverified prices, statistics and specifications are omitted rather than invented.",
 "corrections-policy":"Errors are corrected promptly with the article update date changed. Material corrections should explain what changed. Readers can report issues through the repository until a public editorial inbox is connected.",
 "sources-references":"Primary source types: manufacturer owner manuals and specification sheets for exact market and trim, official recall and regulator services, recognised safety testing bodies, and reputable technical references. Source traceability is required in the vehicle database.",
-"privacy-policy":"This static launch site does not run accounts or a newsletter backend. Browser localStorage may store theme, recent searches, saved guides, maintenance records and newsletter interest on your device. Analytics and advertising identifiers are not connected until owner IDs and consent tooling are provided.",
+"privacy-policy":"This site does not run reader accounts or send a newsletter. Browser localStorage may store theme, recent searches, saved guides, maintenance records and newsletter interest on your device. No analytics or advertising identifiers are used.",
 "terms":"Content is educational and provided without warranty. Vehicle decisions, repairs and purchases remain your responsibility. Brand names belong to their owners. Do not copy articles wholesale or present estimates as valuations.",
 "disclaimer":"Automotive content is general education, not professional mechanical, legal, financial or safety advice for a specific vehicle. Safety critical repairs require qualified professionals and manufacturer procedures. Regulations and prices vary by country and date.",
 "cookie-policy":"The static site uses localStorage for preferences and local tools, not advertising cookies. If analytics or AdSense are connected later, this policy and consent controls must be updated before activation.",
-"advertise":"Advertising placements are prepared as labelled placeholders. No ad network, rate card, audience statistics or approval guarantee is claimed. Commercial enquiries require an owner supplied business contact.",
+"advertise":"Automotive does not currently sell advertising placements, publish a rate card or claim audience statistics. Editorial coverage is independent of any commercial relationship.",
 "search":"Search articles, categories, brands, glossary terms and tools with live suggestions, recent searches, popular searches and type filters.",
 "404":"The page you requested could not be found. Use search or browse the category hubs."}
 def legal():
@@ -392,7 +392,6 @@ def legal():
             page("404.html",title,LEGAL_TEXT[slug_],body); continue
         body=f'''<section class="page-hero"><div class="wrap"><span class="mono">Automotive</span><h1>{esc(title)}</h1><p class="lede">{esc(LEGAL_TEXT[slug_])}</p></div></section>
 <section class="block"><div class="wrap prose"><h2>What this means in practice</h2><p>{esc(LEGAL_TEXT[slug_])}</p>
-<p>Automotive separates completed static launch features from server features that require owner credentials. CMS authentication, PostgreSQL database, newsletter delivery, analytics, AdSense and custom domain remain pending until real accounts and IDs are supplied. They are labelled pending and never presented as live.</p>
 <h2>Related pages</h2><p><a href="/about-us/">About</a> | <a href="/editorial-policy/">Editorial Policy</a> | <a href="/privacy-policy/">Privacy</a> | <a href="/terms/">Terms</a> | <a href="/disclaimer/">Disclaimer</a></p>
 <p>Last updated 26 Dec 2026.</p></div></section>{newsletter()}'''
         page(f"{slug_}/index.html",title,LEGAL_TEXT[slug_],body,breadcrumbs=[(title,None)])

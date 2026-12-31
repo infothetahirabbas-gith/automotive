@@ -2486,7 +2486,7 @@
  {
   "title": "Local Editorial Studio",
   "url": "/studio/",
-  "desc": "Local editorial planning studio. Server CMS, authentication and database are pending credentials and are not faked.",
+  "desc": "Local editorial planning studio for Automotive guides.",
   "type": "category"
  },
  {
@@ -2498,7 +2498,7 @@
  {
   "title": "Contact Us",
   "url": "/contact-us/",
-  "desc": "Contact route is pending a public editorial inbox from the owner. Until then, use the GitHub repository issue tracker fo",
+  "desc": "For corrections and technical reports, use the GitHub repository issue tracker. Do not send passwords, payment details o",
   "type": "category"
  },
  {
@@ -2540,7 +2540,7 @@
  {
   "title": "Privacy Policy",
   "url": "/privacy-policy/",
-  "desc": "This static launch site does not run accounts or a newsletter backend. Browser localStorage may store theme, recent sear",
+  "desc": "This site does not run reader accounts or send a newsletter. Browser localStorage may store theme, recent searches, save",
   "type": "category"
  },
  {
@@ -2564,7 +2564,7 @@
  {
   "title": "Advertise With Us",
   "url": "/advertise/",
-  "desc": "Advertising placements are prepared as labelled placeholders. No ad network, rate card, audience statistics or approval ",
+  "desc": "Automotive does not currently sell advertising placements, publish a rate card or claim audience statistics. Editorial c",
   "type": "category"
  }
 ]

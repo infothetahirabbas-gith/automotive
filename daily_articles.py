@@ -432,3 +432,11 @@ _EXPAND = {
 for _i, (_h, _html) in _EXPAND.items():
     if _h not in [s[0] for s in DAILY[_i]["sections"]]:
         DAILY[_i]["sections"].append((_h, _html))
+
+# Day 2 Batch B, 31 Dec 2026
+from daily_batch_2026_12_31 import BATCH as _BATCH_B
+for _d in _BATCH_B:
+    _slug = __import__("re").sub(r"[^a-z0-9]+", "-", _d["title"].lower()).strip("-")
+    _d["img_src"] = _d["img"]
+    _d["img"] = f"/assets/thumbnails/{_slug}.jpg"
+    DAILY.append(_d)

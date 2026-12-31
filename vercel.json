@@ -3,6 +3,56 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/assets/thumbnails/car-wrap-vs-paint-which-is-better-for-your-car.jpg",
+      "destination": "https://images.pexels.com/photos/10126663/pexels-photo-10126663.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/how-to-choose-and-fit-a-child-car-seat-correctly.jpg",
+      "destination": "https://images.pexels.com/photos/6182088/pexels-photo-6182088.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/all-season-vs-winter-vs-summer-tyres-which-do-you-need.jpg",
+      "destination": "https://images.pexels.com/photos/6603959/pexels-photo-6603959.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/how-to-research-a-car-brand-before-you-buy.jpg",
+      "destination": "https://images.pexels.com/photos/5982896/pexels-photo-5982896.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/how-do-car-dealerships-actually-make-money.jpg",
+      "destination": "https://images.pexels.com/photos/16176576/pexels-photo-16176576.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/how-does-a-formula-1-pit-stop-work.jpg",
+      "destination": "https://images.pexels.com/photos/29327954/pexels-photo-29327954.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/ford-model-t-the-car-that-put-the-world-on-wheels.jpg",
+      "destination": "https://images.pexels.com/photos/15435357/pexels-photo-15435357.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/how-to-store-a-car-for-months-without-damaging-it.jpg",
+      "destination": "https://images.pexels.com/photos/7787710/pexels-photo-7787710.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/what-is-a-vin-how-to-read-a-vehicle-identification-number.jpg",
+      "destination": "https://images.pexels.com/photos/9440513/pexels-photo-9440513.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/what-are-solid-state-batteries-the-ev-battery-explained.jpg",
+      "destination": "https://images.pexels.com/photos/9799991/pexels-photo-9799991.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
       "source": "/assets/thumbnails/crossover-vs-suv-what-is-the-real-difference.jpg",
       "destination": "https://images.pexels.com/photos/18858941/pexels-photo-18858941.jpeg?auto=compress&cs=tinysrgb&w=1200",
       "permanent": false

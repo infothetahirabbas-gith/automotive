@@ -8,7 +8,7 @@ PAGES=[]; SEARCH=[]
 def slug(s): return re.sub(r'[^a-z0-9]+','-',s.lower().replace('&','and')).strip('-')
 CAT={c[0]:c for c in CATEGORIES}
 ART=[]
-for d in DAILY:
+for d in sorted(DAILY, key=lambda x: x.get('date',''), reverse=True):
     a=dict(d); a['type']=d['typ']; a['slug']=slug(d['title']); a['url']=f"/articles/{a['slug']}/"; a['points']=[s[0] for s in d['sections']]
     ART.append(a)
 for title,cat,typ,dek,points in ARTICLES:
@@ -94,6 +94,10 @@ def newsletter():
 <p>Email delivery backend is pending provider credentials. This form validates and saves locally only, and does not claim a sent subscription.</p></div>
 <form class="newsletter-form"><label for="newsEmail">Email address</label><input id="newsEmail" type="email" placeholder="you@example.com"><button class="btn" type="submit">Save my interest</button><p class="form-msg" aria-live="polite"></p></form></div></div></section>'''
 def article_cards(items,cls=""): return '<div class="grid">'+"".join(card(a,cls) for a in items)+"</div>"
+def by_cat(cat,n=3):
+    return [a for a in ART if a['cat']==cat][:n]
+def by_slug(slugs):
+    m={a['slug']:a for a in ART}; return [m[x] for x in slugs if x in m]
 def related(cat,n=3,exclude=None):
     pool=[a for a in ART if a['cat']==cat and a['slug']!=exclude] or [a for a in ART if a['slug']!=exclude]
     return pool[:n]
@@ -111,29 +115,29 @@ def homepage():
 <div class="car-visual" aria-label="Stylised automotive illustration"><span class="mono">Featured story</span><h2><a href="{ART[0]['url']}">{esc(ART[0]['title'])}</a></h2>
 <svg class="car-svg" viewBox="0 0 600 180" role="img" aria-label="Sports car silhouette"><path d="M30 130 C90 118 130 70 230 58 C330 46 390 78 470 92 C540 104 570 118 575 132 L540 140 A42 42 0 0 0 455 140 L190 140 A42 42 0 0 0 105 140 L35 140 Z" fill="#0b0c0d" stroke="#D9272E" stroke-width="4"/><circle cx="148" cy="140" r="30" fill="#24282C" stroke="#B8BEC4" stroke-width="6"/><circle cx="497" cy="140" r="30" fill="#24282C" stroke="#B8BEC4" stroke-width="6"/></svg>
 <div class="spec-strip"><div>20 categories</div><div>{len(ART)} guides</div><div>8 working tools</div></div>
-<p>Supporting: <a href="{ART[28]['url']}">{esc(ART[28]['title'])}</a> | <a href="{ART[19]['url']}">{esc(ART[19]['title'])}</a></p></div></div></section>
+<p>Supporting: <a href="{ART[1]['url']}">{esc(ART[1]['title'])}</a> | <a href="{ART[2]['url']}">{esc(ART[2]['title'])}</a></p></div></div></section>
 <section class="block"><div class="wrap"><div class="section-head"><div><span class="mono">Top stories</span><h2>Top Automotive Stories</h2></div><p>Editorial, technology, industry and review education, clearly labelled by type.</p></div>
-<div class="split"><article class="card"><div class="thumb red"></div><h3><a href="{ART[52]['url']}">{esc(ART[52]['title'])}</a></h3><p>{esc(ART[52]['dek'])}</p></article>
-<ul class="list">{''.join(f'<li><a href="{a["url"]}">{esc(a["title"])}</a><span class="mono">{esc(CAT[a["cat"]][1])}</span></li>' for a in [ART[36],ART[10],ART[59]])}</ul></div>{ad()}</div></section>
+<div class="split"><article class="card"><div class="thumb red"></div><h3><a href="{ART[3]['url']}">{esc(ART[3]['title'])}</a></h3><p>{esc(ART[3]['dek'])}</p></article>
+<ul class="list">{''.join(f'<li><a href="{a["url"]}">{esc(a["title"])}</a><span class="mono">{esc(CAT[a["cat"]][1])}</span></li>' for a in by_cat('technology',1)+by_cat('reviews',1)+by_cat('car-ownership',1))}</ul></div>{ad()}</div></section>
 <section class="block darkband"><div class="wrap"><div class="section-head"><div><span class="mono">Explore</span><h2>Explore Categories</h2></div><p>All 20 primary categories, each with dedicated subcategory hubs.</p></div><div class="grid4">{cats}</div></div></section>
-<section class="block"><div class="wrap"><div class="section-head"><div><span class="mono">Reviews</span><h2>Latest Car Reviews</h2></div><p>Review education with honest methodology. No fake road tests, ratings or ownership claims.</p></div>{article_cards([ART[10],ART[11],ART[46]],"silver")}</div></section>
+<section class="block"><div class="wrap"><div class="section-head"><div><span class="mono">Reviews</span><h2>Latest Car Reviews</h2></div><p>Review education with honest methodology. No fake road tests, ratings or ownership claims.</p></div>{article_cards(by_cat('reviews',3),"silver")}</div></section>
 <section class="block"><div class="wrap split"><div><span class="mono">Buying</span><h2>Car Buying Guides</h2><p>First car, used car, family car, inspection and ownership cost guidance in one decision system.</p><a class="btn dark" href="/buying-guides/">Start buying research</a></div>
-<ul class="list">{''.join(f'<li><a href="{a["url"]}">{esc(a["title"])}</a><span>Guide</span></li>' for a in ART[:6])}</ul></div></section>
-<section class="block darkband"><div class="wrap"><div class="section-head"><div><span class="mono">Electric</span><h2>Electric Vehicle Hub</h2></div><p>Batteries, charging, range, maintenance and buying checks.</p></div>{article_cards(ART[28:34],"blue")}</div></section>
-<section class="block"><div class="wrap"><div class="section-head"><div><span class="mono">Ownership</span><h2>Car Maintenance &amp; Repairs</h2></div><p>Practical care with safety limits and professional repair boundaries.</p></div><div class="grid4">{''.join(card(a) for a in ART[18:26])}</div></div></section>
+<ul class="list">{''.join(f'<li><a href="{a["url"]}">{esc(a["title"])}</a><span>Guide</span></li>' for a in by_cat('buying-guides',6))}</ul></div></section>
+<section class="block darkband"><div class="wrap"><div class="section-head"><div><span class="mono">Electric</span><h2>Electric Vehicle Hub</h2></div><p>Batteries, charging, range, maintenance and buying checks.</p></div>{article_cards(by_cat('electric-vehicles',3),"blue")}</div></section>
+<section class="block"><div class="wrap"><div class="section-head"><div><span class="mono">Ownership</span><h2>Car Maintenance &amp; Repairs</h2></div><p>Practical care with safety limits and professional repair boundaries.</p></div><div class="grid4">{''.join(card(a) for a in by_cat('maintenance',2)+by_cat('repairs',2))}</div></div></section>
 <section class="block"><div class="wrap split"><div class="car-visual"><span class="mono">Technology</span><h2>Software, sensors and assistance</h2><p>ADAS, autonomy, connectivity, cybersecurity and AI explained without marketing labels.</p></div>
-<div><span class="mono">Automotive Technology</span><h2>Technology that changes driving</h2><ul class="list">{''.join(f'<li><a href="{a["url"]}">{esc(a["title"])}</a></li>' for a in ART[36:42])}</ul></div></div></section>
-<section class="block darkband"><div class="wrap"><div class="section-head"><div><span class="mono">Speed</span><h2>Performance &amp; Motorsports</h2></div><p>Power, aerodynamics, handling and racing technology.</p></div>{article_cards(ART[42:48],"red")}</div></section>
+<div><span class="mono">Automotive Technology</span><h2>Technology that changes driving</h2><ul class="list">{''.join(f'<li><a href="{a["url"]}">{esc(a["title"])}</a></li>' for a in by_cat('technology',6))}</ul></div></div></section>
+<section class="block darkband"><div class="wrap"><div class="section-head"><div><span class="mono">Speed</span><h2>Performance &amp; Motorsports</h2></div><p>Power, aerodynamics, handling and racing technology.</p></div>{article_cards(by_cat('performance',2)+by_cat('motorsports',1),"red")}</div></section>
 <section class="block"><div class="wrap"><span class="mono">Comparisons</span><h2>Compare with a fair method</h2><div class="compare">
-<article class="card"><h3>Electric Car</h3><p>Charging access, battery, range, energy cost and maintenance.</p><a href="{ART[12]['url']}">Read comparison</a></article><div class="vs">VS</div>
+<article class="card"><h3>Electric Car</h3><p>Charging access, battery, range, energy cost and maintenance.</p><a href="/articles/electric-car-vs-hybrid-car-key-differences/">Read comparison</a></article><div class="vs">VS</div>
 <article class="card"><h3>Hybrid Car</h3><p>Fuel flexibility, electric assistance, journey pattern and ownership cost.</p><a href="/comparisons/">All comparisons</a></article></div></div></section>
 <section class="block"><div class="wrap"><div class="section-head"><div><span class="mono">Manufacturers</span><h2>Automotive Brands</h2></div><p>Twenty scalable brand hubs. Brand names belong to their owners, no affiliation claimed.</p></div><div class="brand-grid">{brands}</div></div></section>
 <section class="block darkband"><div class="wrap split"><div><span class="mono">History</span><h2>Automotive History</h2><p>Iconic vehicles, inventions, design evolution and milestones in context.</p><a class="btn" href="/automotive-history/">Explore history</a> <a class="btn ghost" href="/timeline/">Timeline</a></div>
 <div class="timeline"><div><strong>Mass production</strong><p>Manufacturing scale changed who could own a car.</p></div><div><strong>Safety engineering</strong><p>Crash testing and active safety reshaped design.</p></div><div><strong>Electric return</strong><p>Batteries and charging made electric mobility practical again.</p></div></div></div></section>
-<section class="block"><div class="wrap"><div class="section-head"><div><span class="mono">Lifestyle</span><h2>Ownership &amp; Lifestyle</h2></div><p>Road trips, detailing, interior care and everyday driving.</p></div>{article_cards(ART[48:51])}</div></section>
-<section class="block"><div class="wrap"><span class="mono">Evergreen</span><h2>Popular Guides</h2><ol class="list">{''.join(f'<li><a href="{a["url"]}">{esc(a["title"])}</a><span>{esc(CAT[a["cat"]][1])}</span></li>' for a in [ART[2],ART[20],ART[30],ART[42],ART[4]])}</ol></div></section>
+<section class="block"><div class="wrap"><div class="section-head"><div><span class="mono">Lifestyle</span><h2>Ownership &amp; Lifestyle</h2></div><p>Road trips, detailing, interior care and everyday driving.</p></div>{article_cards(by_cat('car-ownership',3))}</div></section>
+<section class="block"><div class="wrap"><span class="mono">Evergreen</span><h2>Popular Guides</h2><ol class="list">{''.join(f'<li><a href="{a["url"]}">{esc(a["title"])}</a><span>{esc(CAT[a["cat"]][1])}</span></li>' for a in by_slug(['how-to-inspect-a-used-car-before-buying','understanding-common-dashboard-warning-lights','how-long-does-it-take-to-charge-an-electric-car','horsepower-vs-torque-explained','understanding-the-total-cost-of-car-ownership']))}</ol></div></section>
 <section class="block"><div class="wrap"><div class="section-head"><div><span class="mono">Latest</span><h2>Latest Articles</h2></div><p>Filter the launch library by topic.</p></div>{filters}<div class="grid">{''.join(card(a,eager=(i==0)) for i,a in enumerate(latest))}</div></div></section>
-<section class="block darkband"><div class="wrap"><div class="section-head"><div><span class="mono">Editor's Choice</span><h2>Editor's Choice</h2></div><p>High value explainers selected for decision quality, not invented scores.</p></div>{article_cards([ART[17],ART[35],ART[54]],"red")}</div></section>
+<section class="block darkband"><div class="wrap"><div class="section-head"><div><span class="mono">Editor's Choice</span><h2>Editor's Choice</h2></div><p>High value explainers selected for decision quality, not invented scores.</p></div>{article_cards(by_slug(['how-to-compare-two-cars-properly','understanding-battery-degradation','understanding-vehicle-aerodynamics']),"red")}</div></section>
 {newsletter()}'''
     page("index.html","Everything Automotive. Explained.","Premium global automotive publication covering cars, reviews, buying guides, maintenance, electric vehicles, technology, performance and motorsports.",body,preload_image=ART[0].get("img"))
     add_search("Automotive Home","/","Everything Automotive. Explained.","category")
@@ -215,8 +219,10 @@ def daily_body(a):
     if a['type']=="review":
         safety='<div class="callout"><strong>Review honesty:</strong> This is research based education. It does not claim a physical road test, ownership experience or rating.</div>'
     rel=related(a['cat'],3,a['slug'])
+    import datetime as _dt
+    _dstr=_dt.date.fromisoformat(a.get('date','2026-12-30')).strftime('%d %b %Y').lstrip('0')
     return f'''<section class="page-hero"><div class="wrap"><span class="mono">{esc(CAT[a['cat']][1])} | {esc(a.get('sub',''))} | {tname}</span><h1>{esc(a['title'])}</h1><p class="lede">{esc(a['dek'])}</p>
-<p class="meta"><span>By Automotive Editorial Team</span><span>Published 30 Dec 2026</span><span>Updated 30 Dec 2026</span><span>Reading time {mins} minutes</span></p>
+<p class="meta"><span>By Automotive Editorial Team</span><span>Published {_dstr}</span><span>Updated {_dstr}</span><span>Reading time {mins} minutes</span></p>
 <button class="icon-btn" data-save="{a['url']}">Save guide</button></div></section>
 <section class="block"><div class="wrap article-layout"><aside class="toc">{toc}</aside>
 <article class="prose"><figure><img class="article-hero-img" src="{a['img']}" alt="{esc(a['alt'])}" width="1200" height="800" loading="eager" fetchpriority="high"><figcaption>{esc(a['alt'])}. {esc(a['credit'])}.</figcaption></figure>
@@ -224,7 +230,7 @@ def daily_body(a):
 <h2 id="checklist">Practical checklist</h2><ul>{''.join(f'<li>{esc(c)}</li>' for c in a['checklist'])}</ul>
 <p>Keep exploring: {links}.</p>{ad()}
 <h2 id="faqs">Frequently asked questions</h2>{faqs}
-<h2 id="sources">Sources and method</h2><p>Researched 30 Dec 2026 against competitor coverage, People Also Ask style questions and the authoritative sources below. No fabricated statistics, prices, specifications, ratings or road test claims are used. Market, model year and trim differences are labelled where they matter.</p><ul>{srcs}</ul>
+<h2 id="sources">Sources and method</h2><p>Researched {_dstr} against competitor coverage, People Also Ask style questions and the authoritative sources below. No fabricated statistics, prices, specifications, ratings or road test claims are used. Market, model year and trim differences are labelled where they matter.</p><ul>{srcs}</ul>
 <h2>Author</h2><p><strong>Automotive Editorial Team.</strong> Independent automotive education covering buying, ownership, technology, safety and mobility. See <a href="/review-methodology/">review methodology</a> and <a href="/fact-checking-policy/">fact checking policy</a>.</p>
 </article></div></section><section class="block darkband"><div class="wrap"><h2>Related content</h2>{article_cards(rel)}</div></section>{newsletter()}'''
 
@@ -347,11 +353,11 @@ def explorers():
      ("ownership-hub","Car Ownership Hub","Saved guides, maintenance tracker, ownership checklists and care resources in one local hub.",
       '<div class="grid"><article class="card"><h3>Maintenance tracker</h3><p>Local service history and reminders.</p><a href="/tools/car-maintenance-tracker/">Open tracker</a></article><article class="card"><h3>Saved guides</h3><p>Use Save guide on articles. Saved items stay in this browser until accounts are connected.</p></article><article class="card"><h3>Ownership checklist</h3><p>Service schedule, tires, fluids, documents, recalls and seasonal checks.</p><a href="/maintenance/">Maintenance hub</a></article></div>'),
      ("learning-center","Automotive Learning Center","Structured beginner paths for engines, vehicle systems, technology and safety fundamentals.",
-      '<div class="grid">'+''.join(card(a) for a in [ART[18],ART[28],ART[36],ART[42],ART[10],ART[54]])+'</div>'),
+      '<div class="grid">'+''.join(card(a) for a in by_slug(['essential-car-maintenance-every-owner-should-know','how-do-electric-cars-work','how-advanced-driver-assistance-systems-work','horsepower-vs-torque-explained','how-to-read-a-professional-car-review','understanding-vehicle-aerodynamics']))+'</div>'),
      ("timeline","Automotive Timeline","Major automotive milestones and innovations in an interactive visual timeline.",
       '<div class="timeline"><div><strong>Early automobiles</strong><p>Experimental motor cars and early electric vehicles explored personal mobility.</p></div><div><strong>Mass production</strong><p>Assembly line manufacturing made cars accessible to far more households.</p></div><div><strong>Safety era</strong><p>Seat belts, crash testing, airbags and stability control reshaped design.</p></div><div><strong>Electronic era</strong><p>ECUs, diagnostics, connectivity and driver assistance transformed control systems.</p></div><div><strong>Electric era</strong><p>Battery cost, charging networks and policy accelerated electric mobility.</p></div></div>'),
      ("recall-safety-hub","Recall and Safety Education Hub","How to check recalls through official country and manufacturer services, with VIN guidance.",
-      '<div class="callout"><strong>Official lookup first:</strong> Use your country regulator or manufacturer recall service and enter the VIN exactly as shown on the vehicle and documents. Recall status is vehicle specific and date sensitive.</div><div class="grid">'+''.join(card(a) for a in [ART[51],ART[54],ART[20]])+'</div><p>United States, United Kingdom, Canada, Australia and European recall systems are separate. Automotive does not mirror live recall data without an official feed.</p>'),
+      '<div class="callout"><strong>Official lookup first:</strong> Use your country regulator or manufacturer recall service and enter the VIN exactly as shown on the vehicle and documents. Recall status is vehicle specific and date sensitive.</div><div class="grid">'+''.join(card(a) for a in by_slug(['understanding-vehicle-recalls','how-automotive-safety-ratings-work','understanding-common-dashboard-warning-lights']))+'</div><p>United States, United Kingdom, Canada, Australia and European recall systems are separate. Automotive does not mirror live recall data without an official feed.</p>'),
      ("studio","Local Editorial Studio","Local editorial planning studio. Server CMS, authentication and database are pending credentials and are not faked.",
       '<div class="card"><h2>Local draft planner</h2><label>Draft title</label><input id="draftTitle" placeholder="Article title"><label>Category</label><select>'+''.join(f'<option>{esc(c[1])}</option>' for c in CATEGORIES)+'</select><label>Notes</label><textarea rows="6"></textarea><p>Local planning only. Roles Administrator, Editor, Author and Contributor are documented for the server CMS phase.</p></div>')]
     for slug_,title,desc,inner in simple:
@@ -405,7 +411,7 @@ def assets_and_meta():
       {"key":"X-Frame-Options","value":"SAMEORIGIN"},{"key":"Permissions-Policy","value":"camera=(), microphone=(), geolocation=()"}]}]},indent=2))
     write("assets/search-index.json",json.dumps(SEARCH,indent=1))
     urls=sorted(set(PAGES))
-    sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{SITE}{u}</loc><lastmod>2026-12-30</lastmod></url>\n" for u in urls if u not in ("/404.html","/search/"))+"</urlset>\n"
+    sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{SITE}{u}</loc><lastmod>{max(a.get('date','2026-12-26') for a in ART)}</lastmod></url>\n" for u in urls if u not in ("/404.html","/search/"))+"</urlset>\n"
     write("sitemap.xml",sm)
     return urls
 def main():

@@ -12,7 +12,9 @@ for d in sorted(DAILY, key=lambda x: x.get('date',''), reverse=True):
     a=dict(d); a['type']=d['typ']; a['slug']=slug(d['title']); a['url']=f"/articles/{a['slug']}/"; a['points']=[s[0] for s in d['sections']]
     ART.append(a)
 for title,cat,typ,dek,points in ARTICLES:
-    ART.append(dict(title=title,slug=slug(title),cat=cat,type=typ,dek=dek,points=points,url=f"/articles/{slug(title)}/",date="2026-12-26"))
+    ART.append(dict(title=title,slug=slug(title),cat=cat,type=typ,dek=dek,points=points,url=f"/articles/{slug(title)}/",date="2026-12-26",
+                    img=f"/assets/thumbnails/{slug(title)}.svg",
+                    alt=f"Automotive editorial illustration for {title}"))
 def esc(s): return html.escape(str(s))
 def write(path,content):
     full=os.path.join(ROOT,path); os.makedirs(os.path.dirname(full),exist_ok=True)
@@ -172,7 +174,7 @@ def category_pages():
 <h2>FAQs</h2><h3>What should I check first for {esc(s)}?</h3><p>Confirm the exact vehicle, market, model year and your use case. Then check manufacturer guidance, safety sources and total cost.</p>
 <h3>When should I ask a professional?</h3><p>For safety critical systems, high voltage components, structural damage, persistent warning lights or any repair you cannot verify safely.</p>
 </div></section>{newsletter()}'''
-            page(f"{slug_}/{slug(s)}/index.html",s,f"{s} guides within {name}: practical education, checks, related articles and FAQs.",body2,breadcrumbs=[(name,f"/{slug_}/"),(s,None)])
+            page(f"{slug_}/{slug(s)}/index.html",s,f"{s} guides within {name}: practical education, checks, related articles and FAQs.",body2,breadcrumbs=[(name,f"/{slug_}/"),(s,None)],seo_title=f"{s} in {name}")
             add_search(s,f"/{slug_}/{slug(s)}/",f"{s} within {name}","category")
 # Articles templates A-E
 TEMPLATE={
@@ -234,6 +236,16 @@ def daily_body(a):
 <h2>Author</h2><p><strong>Automotive Editorial Team.</strong> Independent automotive education covering buying, ownership, technology, safety and mobility. See <a href="/review-methodology/">review methodology</a> and <a href="/fact-checking-policy/">fact checking policy</a>.</p>
 </article></div></section><section class="block darkband"><div class="wrap"><h2>Related content</h2>{article_cards(rel)}</div></section>{newsletter()}'''
 
+def legacy_faqs(a):
+    pts=a['points']
+    return [
+      (f"What does this guide cover?", a['dek']+" It works through "+"; ".join(p[0].lower()+p[1:] for p in pts)+"."),
+      (f"Where should I start?", pts[0]+". Settle that first, in writing, before comparing models, prices or repair options, because every later decision depends on it."),
+      ("Does this advice apply in my country?", "The principles are global, but prices, taxes, emissions rules, licensing, specifications and availability differ by market. This guide serves readers in the United States, United Kingdom, Canada, Australia, Europe and other markets, and each market must be checked separately with its own official sources. Units also differ: check whether figures are in miles or kilometres, and gallons or litres, before comparing."),
+      ("What should I verify before deciding?", pts[2]+". Then confirm the exact vehicle, model year, trim and market against manufacturer documentation and at least one independent source, with dates. A claim without a source, date and market should be treated as unverified."),
+      ("When should I ask a professional?", "For safety-critical systems such as brakes, steering, airbags, fuel systems and high-voltage EV components, and whenever a repair or purchase decision needs inspection equipment or legal knowledge you do not have. Educational guides do not replace a qualified professional or the manufacturer procedure for your exact vehicle."),
+    ]
+
 def article_body(a):
     if a.get('sections'): return daily_body(a)
     tname,tdesc=TEMPLATE[a['type']]
@@ -246,23 +258,30 @@ def article_body(a):
         safety='<div class="callout"><strong>Safety boundary:</strong> Brakes, steering, airbags, fuel systems, structural repairs and high voltage EV components require qualified professionals and manufacturer procedures. Educational information is not a workshop manual.</div>'
     if a['type']=="review":
         safety='<div class="callout"><strong>Review honesty:</strong> This launch guide is research based education. It does not claim a physical road test, ownership experience or rating.</div>'
-    toc=toc_html([(f"#section-{i}",p,[]) for i,p in enumerate(a['points'],1)]+[("#checklist","Checklist",[]),("#sources","Sources and method",[])])
+    faqs=legacy_faqs(a)
+    faq_html="".join(f'<details class="faq-item" id="faq-{i}"><summary><span>{esc(q)}</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-answer"><p>{esc(ans)}</p></div></details>' for i,(q,ans) in enumerate(faqs,1))
+    verify=["Your own journeys, passengers, parking and budget, written down","Dated quotes and manufacturer figures for your exact market","Manufacturer documentation plus an independent safety or inspection source","Total ownership cost over the years you will keep the car"]
+    glance_rows="".join(f'<tr><td>{esc(pt)}</td><td>{esc(verify[i])}</td></tr>' for i,pt in enumerate(a['points']))
+    glance=f'<h2 id="at-a-glance">At a glance: the four checks</h2><p>Work through these checks in order. Each one is explained in its own section below, and each must be verified for your exact vehicle, market and model year.</p><div class="table-wrap"><table><thead><tr><th scope="col">Check</th><th scope="col">Verify it with</th></tr></thead><tbody>{glance_rows}</tbody></table></div>'
+    toc=toc_html([("#at-a-glance","At a glance: the four checks",[])]+[(f"#section-{i}",p,[]) for i,p in enumerate(a['points'],1)]+[("#checklist","Checklist",[]),("#faqs","FAQs",[(f"#faq-{i}",q) for i,(q,_) in enumerate(faqs,1)]),("#sources","Sources and method",[])])
     rel=related(a['cat'],3,a['slug'])
     return f'''<section class="page-hero"><div class="wrap"><span class="mono">{esc(CAT[a['cat']][1])} | {tname}</span><h1>{esc(a['title'])}</h1><p class="lede">{esc(a['dek'])}</p>
 <p class="meta"><span>By Automotive Editorial Team</span><span>Published 26 Dec 2026</span><span>Updated 26 Dec 2026</span><span>Reading time 6 minutes</span></p>
 <button class="icon-btn" data-save="{a['url']}">Save guide</button></div></section>
 <section class="block"><div class="wrap article-layout"><aside class="toc">{toc}</aside>
-<article class="prose"><div class="thumb red" role="img" aria-label="Stylised automotive editorial illustration"></div>
+<article class="prose"><figure><img class="article-hero-img" src="{a['img']}" alt="{esc(a['alt'])}" width="1200" height="800" loading="eager" fetchpriority="high"><figcaption>{esc(a['alt'])}.</figcaption></figure>
 <p>{esc(a['dek'])} This guide is written for a global audience across the United States, United Kingdom, Canada, Australia, Europe and other markets. Where price, specification, regulation, tax, emissions or availability can differ, the market must be named and checked separately.</p>
-<p><strong>What this guide covers:</strong> {esc(tdesc)}</p>{safety}{sections}
+<p><strong>What this guide covers:</strong> {esc(tdesc)}</p>{glance}{safety}{sections}
 <h2 id="checklist">Practical checklist</h2><ul>{''.join(f'<li>{esc(p)}: verify with a dated, market specific source.</li>' for p in a['points'])}</ul>
 <p>Before deciding, compare at least two independent sources, keep dated records, and price the total ownership picture rather than a single headline figure. Use Automotive tools for estimates, and label every assumption.</p>{ad()}
+<h2 id="faqs">Frequently asked questions</h2>{faq_html}
 <h2 id="sources">Sources and method</h2><p>Method: manufacturer owner documentation for the exact vehicle, official regulator and safety sources for the relevant country, and reputable independent references. No fabricated statistics, prices, specifications, ratings, testimonials or expert quotes are used in this guide. Figures that require a live source are intentionally not invented.</p>
 <h2>Author</h2><p><strong>Automotive Editorial Team.</strong> Independent automotive education covering buying, ownership, technology, safety and mobility. See <a href="/review-methodology/">review methodology</a> and <a href="/fact-checking-policy/">fact checking policy</a>.</p>
 </article></div></section><section class="block darkband"><div class="wrap"><h2>Related content</h2>{article_cards(rel)}</div></section>{newsletter()}'''
 def articles():
     for a in ART:
-        faq_schema=[{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":ans}} for q,ans in a['faqs']]}] if a.get('faqs') else None
+        _faqs=a.get('faqs') or legacy_faqs(a)
+        faq_schema=[{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":ans}} for q,ans in _faqs]}]
         page(f"articles/{a['slug']}/index.html",a['title'],a.get('meta',a['dek']),article_body(a),schema_type="Article",breadcrumbs=[(CAT[a['cat']][1],f"/{a['cat']}/"),(a['title'],None)],image=(SITE+a['img'] if a.get('img','').startswith('/') else a.get('img')),date=a.get('date',"2026-12-26"),seo_title=a.get('seo_title'),extra_schema=faq_schema)
         add_search(a['title'],a['url'],a['dek'],"article")
 # Brands and models
@@ -335,7 +354,7 @@ def glossary():
 <h2>Real world application</h2><p>When you meet {esc(term)} in a listing, review, owner manual or repair estimate, ask which vehicle, trim and market it describes, and whether the figure is manufacturer claimed, independently tested or estimated.</p>
 <h2>Related terms</h2><p>{esc(related_terms)}. Browse the full <a href="/glossary/">A to Z glossary</a>.</p>
 <h2>Relevant articles</h2>{article_cards(related("technology",3))}</div></section>{newsletter()}'''
-        page(f"glossary/{slug(abbr)}/index.html",term,definition,body,breadcrumbs=[("Glossary","/glossary/"),(term,None)])
+        page(f"glossary/{slug(abbr)}/index.html",term,definition,body,breadcrumbs=[("Glossary","/glossary/"),(term,None)],seo_title=f"{term} Definition")
         add_search(term,f"/glossary/{slug(abbr)}/",definition,"glossary")
 def explorers():
     brand_opts="".join(f'<option>{esc(b)}</option>' for b in CAT['brands'][3])
@@ -396,7 +415,33 @@ def legal():
 <p>Last updated 26 Dec 2026.</p></div></section>{newsletter()}'''
         page(f"{slug_}/index.html",title,LEGAL_TEXT[slug_],body,breadcrumbs=[(title,None)])
         add_search(title,f"/{slug_}/",LEGAL_TEXT[slug_][:120],"category")
+def legacy_thumbnails():
+    # Original editorial graphic per legacy article: unique descriptive
+    # filename, category colour, article title. Honest illustration, not a
+    # photograph; photo replacement stays in the queue (see ledger).
+    colours=["#101214","#7a1020","#0f3057","#14532d","#4a2c6d","#7c4a03"]
+    for a in ART:
+        if not a.get('img','').endswith('.svg'): continue
+        colour=colours[sum(ord(c) for c in a['slug'])%len(colours)]
+        words=a['title'].split(); lines=[]; line=""
+        for w in words:
+            if len(line)+len(w)+1>34: lines.append(line); line=w
+            else: line=(line+" "+w).strip()
+        if line: lines.append(line)
+        tspans="".join(f'<tspan x="80" dy="{0 if i==0 else 62}">{esc(l)}</tspan>' for i,l in enumerate(lines[:4]))
+        svg=(f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="{esc(a["alt"])}">'
+             f'<rect width="1200" height="800" fill="{colour}"/>'
+             f'<rect y="640" width="1200" height="160" fill="#000" opacity="0.35"/>'
+             f'<path d="M180 620 L300 500 Q330 470 400 465 L760 465 Q840 465 900 520 L1010 620 Z" fill="#fff" opacity="0.92"/>'
+             f'<circle cx="360" cy="625" r="52" fill="#101214"/><circle cx="360" cy="625" r="24" fill="#d9dee6"/>'
+             f'<circle cx="840" cy="625" r="52" fill="#101214"/><circle cx="840" cy="625" r="24" fill="#d9dee6"/>'
+             f'<rect x="80" y="86" width="220" height="10" fill="#D9272E"/>'
+             f'<text x="80" y="180" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="bold" fill="#ffffff">{tspans}</text>'
+             f'<text x="80" y="730" font-family="Arial, Helvetica, sans-serif" font-size="34" fill="#ffffff">Automotive guide | {esc(CAT[a["cat"]][1])}</text></svg>')
+        write(a['img'].lstrip('/'),svg)
+
 def assets_and_meta():
+    legacy_thumbnails()
     write("favicon.svg",'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#101214"/><path d="M18 66 L38 34 H62 L82 66 H70 L64 54 H36 L30 66 Z" fill="#fff"/><rect x="18" y="72" width="64" height="7" rx="3" fill="#D9272E"/></svg>')
     write("manifest.webmanifest",json.dumps({"name":"Automotive","short_name":"Automotive","start_url":"/","display":"standalone","background_color":"#101214","theme_color":"#D9272E","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}]}))
     write("robots.txt",f"User-agent: *\nAllow: /\nDisallow: /search/\nSitemap: {SITE}/sitemap.xml\n")

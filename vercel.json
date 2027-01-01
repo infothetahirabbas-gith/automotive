@@ -3,6 +3,56 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/assets/thumbnails/pickup-truck-vs-suv-which-should-you-choose.jpg",
+      "destination": "https://images.pexels.com/photos/18375380/pexels-photo-18375380.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/how-long-term-car-reviews-work-and-what-they-reveal.jpg",
+      "destination": "https://images.pexels.com/photos/15289805/pexels-photo-15289805.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/car-finance-apr-explained-how-to-compare-loan-offers.jpg",
+      "destination": "https://images.pexels.com/photos/4173196/pexels-photo-4173196.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/cvt-vs-automatic-vs-dual-clutch-which-gearbox-is-best.jpg",
+      "destination": "https://images.pexels.com/photos/28262063/pexels-photo-28262063.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/timing-belt-vs-timing-chain-replacement-and-warning-signs.jpg",
+      "destination": "https://images.pexels.com/photos/5121549/pexels-photo-5121549.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/why-does-my-car-vibrate-when-braking.jpg",
+      "destination": "https://images.pexels.com/photos/4022543/pexels-photo-4022543.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/electric-car-battery-warranty-explained-what-is-covered.jpg",
+      "destination": "https://images.pexels.com/photos/37519272/pexels-photo-37519272.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/how-long-do-hybrid-car-batteries-last.jpg",
+      "destination": "https://images.pexels.com/photos/37576187/pexels-photo-37576187.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/apple-carplay-vs-android-auto-which-should-you-use.jpg",
+      "destination": "https://images.pexels.com/photos/9966011/pexels-photo-9966011.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/what-is-a-limited-slip-differential-and-how-does-it-work.jpg",
+      "destination": "https://images.pexels.com/photos/11026017/pexels-photo-11026017.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
       "source": "/assets/thumbnails/car-wrap-vs-paint-which-is-better-for-your-car.jpg",
       "destination": "https://images.pexels.com/photos/10126663/pexels-photo-10126663.jpeg?auto=compress&cs=tinysrgb&w=1200",
       "permanent": false

@@ -440,3 +440,79 @@ for _d in _BATCH_B:
     _d["img_src"] = _d["img"]
     _d["img"] = f"/assets/thumbnails/{_slug}.jpg"
     DAILY.append(_d)
+
+# --- Correct-all batch, 31 Dec 2026 (prepared in source, deploy queued:
+# Vercel daily deployment limit hit; do not deploy until the limit resets).
+# Mandatory tables for the 6 daily articles that had none.
+_TABLE_ADD = {
+ "Ford Model T: The Car That Put the World on Wheels": ("The Model T story at a glance",
+  "<p>Key dates explain why the Model T changed the industry. Figures are the widely documented production milestones; exact counts vary slightly between sources.</p>"
+  "<table><thead><tr><th scope=\"col\">Year</th><th scope=\"col\">Milestone</th><th scope=\"col\">Why it mattered</th></tr></thead><tbody>"
+  "<tr><td>1908</td><td>Model T launched by Ford in the United States</td><td>A durable, repairable car aimed at ordinary buyers, not only the wealthy</td></tr>"
+  "<tr><td>1913</td><td>Moving assembly line introduced at Highland Park</td><td>Production time per car fell sharply, enabling price cuts year after year</td></tr>"
+  "<tr><td>1914</td><td>Ford's five-dollar day wage announced</td><td>Workers could increasingly afford the cars they built; turnover fell</td></tr>"
+  "<tr><td>1927</td><td>Model T production ended, replaced by the Model A</td><td>About 15 million built; competitors had overtaken its design</td></tr>"
+  "</tbody></table>"
+  "<p>Locality note: the Model T was built and sold in many countries, including Canada, the United Kingdom and Australia, with local assembly and specifications. Prices and wages quoted in histories are United States figures unless stated otherwise.</p>"),
+ "How Do Car Dealerships Actually Make Money?": ("Where dealership money comes from",
+  "<p>A dealership is several businesses under one roof. The new-car sale is often the thinnest margin; finance, used cars and service usually carry the profit. Exact splits vary by dealer, brand and country, so treat this as a map, not accounts.</p>"
+  "<table><thead><tr><th scope=\"col\">Department</th><th scope=\"col\">How it earns</th><th scope=\"col\">What buyers should check</th></tr></thead><tbody>"
+  "<tr><td>New car sales</td><td>Margin between invoice and sale price, plus manufacturer incentives</td><td>Out-the-door price for your market, including fees and taxes</td></tr>"
+  "<tr><td>Used car sales</td><td>Buying at trade-in or auction value, selling at retail</td><td>History, inspection and warranty terms in writing</td></tr>"
+  "<tr><td>Finance and insurance</td><td>Commission on loans, leases and add-on products</td><td>Interest rate, term, total cost and whether add-ons are optional</td></tr>"
+  "<tr><td>Service and parts</td><td>Labour, parts margin and warranty work paid by manufacturers</td><td>Hourly rate, parts pricing and whether work is needed now</td></tr>"
+  "<tr><td>Trade-ins</td><td>Resale or wholesale value above the allowance given</td><td>Get independent valuations before negotiating</td></tr>"
+  "</tbody></table>"
+  "<p>Locality note: dealer franchise laws, taxes and finance disclosure rules differ between the United States, United Kingdom, Canada, Australia and Europe. Consumer protections that apply to your purchase are those of your own market.</p>"),
+ "How to Choose and Fit a Child Car Seat Correctly": ("Seat stages at a glance",
+  "<p>Children move through seat stages by size, not by birthday alone. The stages below are general guidance; legal requirements and manufacturer limits differ by country and by seat, and both must be followed.</p>"
+  "<table><thead><tr><th scope=\"col\">Stage</th><th scope=\"col\">Direction</th><th scope=\"col\">Move on when</th></tr></thead><tbody>"
+  "<tr><td>Infant carrier</td><td>Rear-facing</td><td>Child reaches the seat's height or weight limit</td></tr>"
+  "<tr><td>Convertible seat</td><td>Rear-facing as long as limits allow, then forward-facing with harness</td><td>Harness limits reached; keep rear-facing to the maximum allowed</td></tr>"
+  "<tr><td>Booster seat</td><td>Forward-facing with vehicle seat belt</td><td>Belt fits correctly without a booster: lap belt low on hips, shoulder belt across chest</td></tr>"
+  "<tr><td>Seat belt alone</td><td>Forward-facing</td><td>Child passes the belt-fit test and meets local legal requirements</td></tr>"
+  "</tbody></table>"
+  "<p>Locality note: child seat laws, approved standards and age or height thresholds differ between the United States, United Kingdom, Canada, Australia and Europe, and seats approved in one market may not be legal in another. Follow your local law and the seat manufacturer's manual for your exact seat and vehicle.</p>"),
+ "How to Research a Car Brand Before You Buy": ("Brand research checks at a glance",
+  "<p>Research the brand as carefully as the model. These checks separate reputation from evidence, and each must be checked for your own market.</p>"
+  "<table><thead><tr><th scope=\"col\">Check</th><th scope=\"col\">Evidence to find</th><th scope=\"col\">Red flag</th></tr></thead><tbody>"
+  "<tr><td>Reliability record</td><td>Dated owner surveys and inspection data for the models you are considering</td><td>Reputation claims with no data, date or sample</td></tr>"
+  "<tr><td>Dealer and service network</td><td>Distance to dealers and independent specialists in your area</td><td>Nearest service hours away for a car you depend on daily</td></tr>"
+  "<tr><td>Parts and repair costs</td><td>Prices for common parts and labour rates locally</td><td>Parts only available by long special order</td></tr>"
+  "<tr><td>Warranty and recalls</td><td>Written warranty terms for your market; recall history and completion</td><td>Warranty advertised from another country's terms</td></tr>"
+  "<tr><td>Resale value</td><td>Used prices for the same model, age and mileage near you</td><td>Depreciation ignored because the new price looked cheap</td></tr>"
+  "</tbody></table>"
+  "<p>Locality note: the same brand can have different model ranges, warranties, dealer coverage and reliability records in the United States, United Kingdom, Canada, Australia and Europe. Research the brand in the market where you will own the car.</p>"),
+ "How to Store a Car for Months Without Damaging It": ("Storage timeline at a glance",
+  "<p>Storage damage comes from time, moisture and neglect, not from parking itself. Match preparation to how long the car will sit.</p>"
+  "<table><thead><tr><th scope=\"col\">Storage length</th><th scope=\"col\">Essential preparation</th><th scope=\"col\">Main risks</th></tr></thead><tbody>"
+  "<tr><td>A few weeks</td><td>Clean inside and out, correct tire pressures, park on a dry surface</td><td>Battery drain from alarms and trackers</td></tr>"
+  "<tr><td>One to three months</td><td>Battery maintainer or disconnection per manual, fuel tank managed, breathable cover</td><td>Flat-spotted tires, stale fuel, rodent nesting</td></tr>"
+  "<tr><td>Three months or more</td><td>Full preparation: fluids, fuel stabiliser where appropriate, tire support or movement plan, pest protection</td><td>Seal drying, brake corrosion, moisture and mould</td></tr>"
+  "<tr><td>Returning to use</td><td>Inspect tires, brakes, fluids, belts and for nests before driving; test brakes gently first</td><td>Hidden damage found at speed instead of in the driveway</td></tr>"
+  "</tbody></table>"
+  "<p>Locality note: climate decides the enemy. Humid coastal storage fights corrosion and mould; hot dry storage fights rubber, battery and interior damage; freezing storage adds coolant and washer-fluid checks. Insurance, tax and registration rules for stored cars also differ by country and state.</p>"),
+ "What Are Solid-State Batteries? The EV Battery Explained": ("Solid-state versus lithium-ion at a glance",
+  "<p>Solid-state batteries replace the liquid electrolyte of a lithium-ion cell with a solid material. The promise is real, and so are the manufacturing problems; compare claims against this table.</p>"
+  "<table><thead><tr><th scope=\"col\">Feature</th><th scope=\"col\">Conventional lithium-ion</th><th scope=\"col\">Solid-state (target)</th></tr></thead><tbody>"
+  "<tr><td>Electrolyte</td><td>Flammable liquid or gel</td><td>Solid ceramic, polymer or sulfide layer</td></tr>"
+  "<tr><td>Energy density</td><td>Proven in mass production</td><td>Higher potential, not yet proven at car scale</td></tr>"
+  "<tr><td>Safety</td><td>Thermal runaway possible if damaged or defective</td><td>Lower fire risk in principle; still needs pack-level proof</td></tr>"
+  "<tr><td>Manufacturing</td><td>Gigafactories worldwide, costs falling</td><td>Difficult, expensive, low-volume pilot production</td></tr>"
+  "<tr><td>Availability</td><td>Every EV on sale today</td><td>Announced programmes; no mass-market car yet</td></tr>"
+  "</tbody></table>"
+  "<p>Locality note: solid-state development is led by companies in Japan, South Korea, the United States and Europe, and launch claims should be read by market and model year. A battery announced for one market's flagship is not available in your local showroom until the manufacturer says so in writing.</p>"),
+}
+for _d in DAILY:
+    if _d["title"] in _TABLE_ADD:
+        _h, _html = _TABLE_ADD[_d["title"]]
+        if _h not in [s[0] for s in _d["sections"]]:
+            _d["sections"].append((_h, _html))
+
+# Day 3 Batch A, 1 Jan 2027
+from daily_batch_2027_01_01 import BATCH as _BATCH_A3
+for _d in _BATCH_A3:
+    _slug = __import__("re").sub(r"[^a-z0-9]+", "-", _d["title"].lower()).strip("-")
+    _d["img_src"] = _d["img"]
+    _d["img"] = f"/assets/thumbnails/{_slug}.jpg"
+    DAILY.append(_d)

@@ -516,3 +516,11 @@ for _d in _BATCH_A3:
     _d["img_src"] = _d["img"]
     _d["img"] = f"/assets/thumbnails/{_slug}.jpg"
     DAILY.append(_d)
+
+# Day 4 Batch B, 2 Jan 2027
+from daily_batch_2027_01_02 import BATCH as _BATCH_B4
+for _d in _BATCH_B4:
+    _slug = __import__("re").sub(r"[^a-z0-9]+", "-", _d["title"].lower()).strip("-")
+    _d["img_src"] = _d["img"]
+    _d["img"] = f"/assets/thumbnails/{_slug}.jpg"
+    DAILY.append(_d)

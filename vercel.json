@@ -3,6 +3,56 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/assets/thumbnails/lowering-springs-vs-coilovers-ride-cost-and-setup.jpg",
+      "destination": "https://images.pexels.com/photos/4489749/pexels-photo-4489749.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/blind-spot-monitoring-explained-what-it-sees-and-misses.jpg",
+      "destination": "https://images.pexels.com/photos/210182/pexels-photo-210182.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/how-to-read-tyre-sidewall-markings-size-load-and-speed.jpg",
+      "destination": "https://images.pexels.com/photos/16685597/pexels-photo-16685597.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/car-brand-reliability-rankings-how-to-read-them-properly.jpg",
+      "destination": "https://images.pexels.com/photos/3856435/pexels-photo-3856435.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/why-car-makers-share-platforms-engines-and-factories.jpg",
+      "destination": "https://images.pexels.com/photos/1108101/pexels-photo-1108101.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/formula-1-vs-indycar-cars-tracks-and-racing-rules.jpg",
+      "destination": "https://images.pexels.com/photos/12801/pexels-photo-12801.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/how-the-three-point-seat-belt-changed-car-safety.jpg",
+      "destination": "https://images.pexels.com/photos/193999/pexels-photo-193999.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/how-to-cut-car-insurance-costs-without-cutting-cover.jpg",
+      "destination": "https://images.pexels.com/photos/97079/pexels-photo-97079.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/what-is-an-mot-test-uk-rules-checks-and-failure-fixes.jpg",
+      "destination": "https://images.pexels.com/photos/3806249/pexels-photo-3806249.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
+      "source": "/assets/thumbnails/vehicle-to-grid-explained-can-your-ev-power-your-home.jpg",
+      "destination": "https://images.pexels.com/photos/9800029/pexels-photo-9800029.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "permanent": false
+    },
+    {
       "source": "/assets/thumbnails/pickup-truck-vs-suv-which-should-you-choose.jpg",
       "destination": "https://images.pexels.com/photos/18375380/pexels-photo-18375380.jpeg?auto=compress&cs=tinysrgb&w=1200",
       "permanent": false
